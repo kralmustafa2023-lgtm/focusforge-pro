@@ -115,7 +115,7 @@
   }
 
   function celebrate(originEl) {
-    if (reducedMotionQuery.matches || !canvas) return;
+    if (!canvas) return;
     let ox = width * 0.5;
     let oy = height * 0.45;
     if (originEl && originEl.getBoundingClientRect) {
@@ -143,7 +143,7 @@
 
   function stepFrame() {
     rafId = null;
-    if (!ctx || document.hidden || reducedMotionQuery.matches) return;
+    if (!ctx || document.hidden) return;
 
     fxTick += 1;
     ctx.clearRect(0, 0, width, height);
@@ -301,7 +301,7 @@
   }
 
   function ensureLoop() {
-    if (rafId !== null || document.hidden || reducedMotionQuery.matches) return;
+    if (rafId !== null || document.hidden) return;
     rafId = root.requestAnimationFrame(stepFrame);
   }
 
