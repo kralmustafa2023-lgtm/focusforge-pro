@@ -1,9 +1,10 @@
-// FocusForge Pro Main Controller (XSS-safe DOM rendering + AI Studio)
+// FocusForge Pro Main Controller — SVG Icon System, View Transitions & Chrono-Dial FX
 (function () {
   const Store = window.FocusStore;
   const Audio = window.FocusAudio;
   const Pro = window.FocusPro;
   const AI = window.FocusAI;
+  const FX = window.FocusFX;
 
   const CIRCUMFERENCE = 2 * Math.PI * 114;
   const VIEW_TITLES = {
@@ -27,6 +28,12 @@
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  function setUseHref(svgEl, symbolId) {
+    if (!svgEl) return;
+    const use = svgEl.querySelector('use');
+    if (use) use.setAttribute('href', '#' + symbolId);
+  }
 
   function showToast(msg) {
     const t = $('#toast');
@@ -67,9 +74,15 @@
 
     const progress = totalSec > 0 ? (totalSec - remainingSec) / totalSec : 0;
     $('#timerRing').style.strokeDashoffset = (CIRCUMFERENCE * (1 - progress)).toFixed(2);
-    $('#startPauseBtn').textContent = running ? '⏸ Duraklat' : '▶ Başlat';
+    if (FX) FX.updateDial(progress);
+
+    const card = $('#chronoCard');
+    if (card) card.classList.toggle('is-running', running);
+
+    setUseHref($('#playPauseIcon'), running ? 'ico-pause' : 'ico-play');
+    $('#startPauseLabel').textContent = running ? 'Duraklat' : 'Başlat';
     $('#timerStateLabel').textContent = running
-      ? (timerMode === 'focus' ? 'Derin odak aktif...' : 'Mola zamanı...')
+      ? (timerMode === 'focus' ? 'Derin odak oturumu aktif' : 'Dinlenme molası aktif')
       : 'Hazır • Space ile başlat';
 
     const dots = $('#sessionDots');
@@ -86,6 +99,7 @@
     running = true;
     const s = Store.getState().settings;
     if (s.soundEnabled) Audio.playChime('click');
+    if (FX) FX.setAtmosphere({ running: true });
     tickId = setInterval(() => {
       if (remainingSec > 0) {
         remainingSec--;
@@ -103,6 +117,7 @@
       clearInterval(tickId);
       tickId = null;
     }
+    if (FX) FX.setAtmosphere({ running: false });
     renderTimer();
   }
 
@@ -123,6 +138,7 @@
         });
       }
       if (s.soundEnabled) Audio.playChime('focus-end');
+      if (FX) FX.celebrate($('#chronoDialWrap'));
       if (Pro) Pro.sendNotification('Odak Oturumu Tamamlandı!', `${s.focusMin} dk (+${earnedXP} XP) kazandın.`);
       showToast(`Harika! ${s.focusMin} dk odak tamamlandı (+${earnedXP} XP).`);
       const nextMode = completedCycle % 4 === 0 ? 'long' : 'short';
@@ -130,7 +146,7 @@
       setMode(nextMode, s.autoStartBreak);
     } else {
       if (s.soundEnabled) Audio.playChime('break-end');
-      if (Pro) Pro.sendNotification('Mola Bitti!', 'Yeni odak oturumuna hazırız.');
+      if (Pro) Pro.sendNotification('Mola Bitti!', 'Yeni odak oturumu için hazırız.');
       showToast('Mola bitti! Yeni odak oturumuna hazırız.');
       renderAll();
       setMode('focus', s.autoStartFocus);
@@ -138,15 +154,23 @@
   }
 
   function switchView(viewName) {
-    $$('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.view === viewName));
-    $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${viewName}`));
-    $('#viewTitle').textContent = VIEW_TITLES[viewName] || 'FocusForge Pro';
+    const apply = () => {
+      $$('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.view === viewName));
+      $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${viewName}`));
+      $('#viewTitle').textContent = VIEW_TITLES[viewName] || 'FocusForge Pro';
+    };
+    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
   }
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     $$('.theme-pill').forEach((b) => b.classList.toggle('active', b.dataset.themeBtn === theme));
     Store.update((d) => { d.settings.theme = theme; });
+    if (FX) setTimeout(() => FX.refreshThemeRGB(), 30);
   }
 
   function toggleZenMode() {
@@ -173,8 +197,8 @@
     }
 
     const pinned = st.tasks.find((t) => t.id === st.pinnedTaskId);
-    $('#activeTaskBanner').textContent = pinned ? `📌 Odak: ${pinned.title}` : 'Sabitlenmiş görev yok';
-    $('#toggleSoundBtn').textContent = st.settings.soundEnabled ? '🔔' : '🔕';
+    $('#activeTaskBanner').textContent = pinned ? `Odak Görevi: ${pinned.title}` : 'Sabitlenmiş görev yok';
+    setUseHref($('#soundIconUse'), st.settings.soundEnabled ? 'ico-bell' : 'ico-bell-off');
   }
 
   function createTaskRow(task, compact) {
@@ -185,12 +209,16 @@
     const cb = document.createElement('input');
     cb.type = 'checkbox';
     cb.checked = !!task.done;
+    cb.setAttribute('aria-label', task.title);
     cb.addEventListener('change', () => {
       Store.update((d) => {
         const x = d.tasks.find((i) => i.id === task.id);
         if (x) x.done = cb.checked;
       });
-      if (cb.checked && Store.addXP) Store.addXP(20);
+      if (cb.checked) {
+        if (Store.addXP) Store.addXP(20);
+        if (FX) FX.celebrate(cb);
+      }
       renderAll();
     });
 
@@ -199,12 +227,19 @@
     title.textContent = task.title;
 
     const pBadge = document.createElement('span');
-    pBadge.className = `tag-pill p-${task.priority || 'med'}`;
-    pBadge.textContent = `${task.donePomodoros || 0}/${task.estPomodoros || 1} 🍅`;
+    pBadge.className = `tag-pill mono-num p-${task.priority || 'med'}`;
+    pBadge.textContent = `${task.donePomodoros || 0}/${task.estPomodoros || 1} tur`;
 
     const pinBtn = document.createElement('button');
-    pinBtn.className = 'btn-secondary btn-sm';
-    pinBtn.textContent = st.pinnedTaskId === task.id ? '📌' : 'Odakla';
+    pinBtn.className = 'btn-secondary btn-sm inline-ico';
+    if (st.pinnedTaskId === task.id) {
+      if (FX) pinBtn.appendChild(FX.svgIcon('ico-pin'));
+      const s = document.createElement('span');
+      s.textContent = 'Sabit';
+      pinBtn.appendChild(s);
+    } else {
+      pinBtn.textContent = 'Odakla';
+    }
     pinBtn.addEventListener('click', () => {
       Store.update((d) => { d.pinnedTaskId = d.pinnedTaskId === task.id ? null : task.id; });
       renderAll();
@@ -221,7 +256,9 @@
       }
       const delBtn = document.createElement('button');
       delBtn.className = 'btn-danger btn-sm';
-      delBtn.textContent = '✕';
+      delBtn.setAttribute('aria-label', 'Görevi Sil');
+      if (FX) delBtn.appendChild(FX.svgIcon('ico-x'));
+      else delBtn.textContent = 'Sil';
       delBtn.addEventListener('click', () => {
         Store.update((d) => {
           d.tasks = d.tasks.filter((i) => i.id !== task.id);
@@ -290,7 +327,9 @@
 
       const delBtn = document.createElement('button');
       delBtn.className = 'btn-danger btn-sm';
-      delBtn.textContent = '✕';
+      delBtn.setAttribute('aria-label', 'Hedefi Sil');
+      if (FX) delBtn.appendChild(FX.svgIcon('ico-x'));
+      else delBtn.textContent = 'Sil';
       delBtn.addEventListener('click', () => {
         Store.update((d) => { d.countdowns = (d.countdowns || []).filter((x) => x.id !== c.id); });
         renderCountdowns();
@@ -337,8 +376,12 @@
       const titleEl = document.createElement('strong');
       titleEl.textContent = h.title;
       const streakEl = document.createElement('div');
-      streakEl.className = 'muted-sm';
-      streakEl.textContent = `🔥 ${h.streak || 0} gün seri`;
+      streakEl.className = 'muted-sm inline-ico';
+      streakEl.style.justifyContent = 'flex-start';
+      if (FX) streakEl.appendChild(FX.svgIcon('ico-flame'));
+      const stText = document.createElement('span');
+      stText.textContent = `${h.streak || 0} gün seri`;
+      streakEl.appendChild(stText);
       left.append(titleEl, streakEl);
 
       const right = document.createElement('div');
@@ -355,7 +398,7 @@
       const doneToday = h.lastDoneDate === today;
       const btn = document.createElement('button');
       btn.className = doneToday ? 'btn-secondary btn-sm' : 'btn-primary btn-sm';
-      btn.textContent = doneToday ? '✓ Bugün Tamam' : 'Tamamla';
+      btn.textContent = doneToday ? 'Bugün Tamam' : 'Tamamla';
       btn.addEventListener('click', () => {
         if (doneToday) return;
         Store.update((d) => {
@@ -369,13 +412,16 @@
           }
         });
         if (Store.addXP) Store.addXP(15);
+        if (FX) FX.celebrate(btn);
         showToast('Alışkanlık serisi güncellendi (+15 XP)!');
         renderAll();
       });
 
       const del = document.createElement('button');
       del.className = 'btn-danger btn-sm';
-      del.textContent = '✕';
+      del.setAttribute('aria-label', 'Alışkanlığı Sil');
+      if (FX) del.appendChild(FX.svgIcon('ico-x'));
+      else del.textContent = 'Sil';
       del.addEventListener('click', () => {
         Store.update((d) => { d.habits = d.habits.filter((x) => x.id !== h.id); });
         renderAll();
@@ -434,9 +480,13 @@
         const card = document.createElement('div');
         card.className = 'badge-card' + (b.unlocked ? ' unlocked' : '');
 
-        const icon = document.createElement('span');
-        icon.className = 'badge-icon';
-        icon.textContent = b.icon;
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'badge-icon-wrap';
+        if (FX && String(b.icon).startsWith('ico-')) {
+          iconWrap.appendChild(FX.svgIcon(b.icon));
+        } else {
+          iconWrap.textContent = b.icon;
+        }
 
         const title = document.createElement('strong');
         title.textContent = b.title;
@@ -445,7 +495,7 @@
         desc.className = 'muted-sm';
         desc.textContent = b.desc;
 
-        card.append(icon, title, desc);
+        card.append(iconWrap, title, desc);
         grid.appendChild(card);
       });
     }
@@ -461,7 +511,7 @@
     if (!AI) return;
     const hasKey = !!AI.getApiKey();
     const badge = $('#groqStatusBadge');
-    if (badge) badge.textContent = hasKey ? 'Groq AI Aktif ⚡' : 'Yerel Mod (Key Yok)';
+    if (badge) badge.textContent = hasKey ? 'Groq AI Aktif' : 'Yerel Mod (Key Yok)';
   }
 
   function renderSchedule() {
@@ -483,6 +533,7 @@
       inp.type = 'text';
       inp.className = 'sched-cell-input';
       inp.value = day;
+      inp.setAttribute('aria-label', `Gün ${di + 1}`);
       inp.style.fontWeight = '700';
       inp.addEventListener('input', () => {
         Store.update((d) => { if (d.studySchedule?.days) d.studySchedule.days[di] = inp.value; });
@@ -503,6 +554,7 @@
       timeInp.type = 'text';
       timeInp.className = 'sched-cell-input sched-time-input';
       timeInp.value = row.time || '';
+      timeInp.setAttribute('aria-label', `Saat dilimi ${ri + 1}`);
       timeInp.addEventListener('input', () => {
         Store.update((d) => { if (d.studySchedule?.rows?.[ri]) d.studySchedule.rows[ri].time = timeInp.value; });
       });
@@ -515,6 +567,7 @@
         cellInp.type = 'text';
         cellInp.className = 'sched-cell-input';
         cellInp.value = (row.cells && row.cells[ci]) || '';
+        cellInp.setAttribute('aria-label', `Ders hücresi ${ri + 1}-${ci + 1}`);
         cellInp.addEventListener('input', () => {
           Store.update((d) => {
             const target = d.studySchedule?.rows?.[ri];
@@ -531,7 +584,9 @@
       const delTd = document.createElement('td');
       const delBtn = document.createElement('button');
       delBtn.className = 'btn-danger btn-sm';
-      delBtn.textContent = '✕';
+      delBtn.setAttribute('aria-label', 'Satırı Sil');
+      if (FX) delBtn.appendChild(FX.svgIcon('ico-x'));
+      else delBtn.textContent = 'Sil';
       delBtn.addEventListener('click', () => {
         Store.update((d) => {
           if (d.studySchedule?.rows) d.studySchedule.rows.splice(ri, 1);
@@ -565,8 +620,8 @@
     { name: 'Görünüm: AI & PDF Stüdyo', key: '4', run: () => switchView('ai') },
     { name: 'Görünüm: Alışkanlıklar', key: '5', run: () => switchView('habits') },
     { name: 'Görünüm: Analiz & Rozetler', key: '6', run: () => switchView('analytics') },
-    { name: 'Ortam Sesi: Yağmur', key: '', run: () => setAmbientUI('rain') },
-    { name: 'Ortam Sesi: 14Hz Odak Dalgası', key: '', run: () => setAmbientUI('binaural') },
+    { name: 'Ortam Sesi: Yağmur Akustiği', key: '', run: () => setAmbientUI('rain') },
+    { name: 'Ortam Sesi: 14Hz Beta Odak', key: '', run: () => setAmbientUI('binaural') },
     { name: 'Ortam Sesi: Kapat', key: '', run: () => setAmbientUI('off') },
     { name: 'Tema: Obsidian Dark', key: '', run: () => applyTheme('obsidian') },
     { name: 'Tema: Midnight Indigo', key: '', run: () => applyTheme('indigo') },
@@ -579,6 +634,7 @@
     const vol = parseFloat($('#ambientVol').value);
     Store.update((d) => { d.settings.ambient = mode; });
     Audio.setAmbient(mode, vol);
+    if (FX) FX.setAtmosphere({ ambient: mode });
   }
 
   function openCmdPalette() {
@@ -598,7 +654,7 @@
       const left = document.createElement('span');
       left.textContent = c.name;
       const right = document.createElement('span');
-      right.className = 'muted-sm';
+      right.className = 'muted-sm mono-num';
       right.textContent = c.key;
       btn.append(left, right);
       btn.addEventListener('click', () => {
@@ -641,7 +697,8 @@
             if (bi === q.answerIndex) b.classList.add('correct');
             else if (bi === oi) b.classList.add('wrong');
           });
-          exp.textContent = q.explanation || (oi === q.answerIndex ? 'Doğru!' : 'Yanlış cevap.');
+          if (oi === q.answerIndex && FX) FX.celebrate(btn);
+          exp.textContent = q.explanation || (oi === q.answerIndex ? 'Doğru cevap!' : 'Yanlış cevap.');
           exp.hidden = false;
         });
         box.appendChild(btn);
@@ -716,6 +773,7 @@
           out.appendChild(item);
         });
         $('#aiStatusLabel').textContent = 'Tamamlandı';
+        if (FX) FX.celebrate($('#aiGenCardsBtn'));
         showToast(`${cards.length} bilgi kartı eklendi!`);
       } catch (err) {
         $('#aiStatusLabel').textContent = 'Hata';
@@ -756,7 +814,6 @@
       }
     });
 
-    // Study Schedule Builder (AI + Voice + Manual Edit)
     $('#schedAddRowBtn')?.addEventListener('click', () => {
       Store.update((d) => {
         const s = d.studySchedule;
@@ -805,9 +862,10 @@
     $('#aiCoachBtn')?.addEventListener('click', async () => {
       if (!AI || !AI.generateWeeklyCoachReport) return showToast('AI modülü yüklenemedi.');
       const btn = $('#aiCoachBtn');
+      const lbl = $('#aiCoachLabel');
       const out = $('#aiCoachOutput');
       btn.disabled = true;
-      btn.textContent = '⏳ Analiz ediliyor...';
+      if (lbl) lbl.textContent = 'Analiz ediliyor...';
       try {
         const st = Store.getState();
         const weeklyData = Store.getWeeklyData();
@@ -829,7 +887,7 @@
         showToast('Hata: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = '✨ Haftalık AI Analizi Al';
+        if (lbl) lbl.textContent = 'Haftalık Analiz Al';
       }
     });
 
@@ -837,20 +895,23 @@
       const prompt = $('#schedPromptInput').value.trim();
       if (!prompt) return showToast('Lütfen tablo için isteğini yaz veya mikrofonla konuş.');
       if (!AI || !AI.generateStudySchedule) return showToast('AI modülü yüklenemedi.');
-      $('#schedGenBtn').disabled = true;
-      $('#schedGenBtn').textContent = '⏳ Hazırlanıyor...';
+      const btn = $('#schedGenBtn');
+      const lbl = $('#schedGenLabel');
+      btn.disabled = true;
+      if (lbl) lbl.textContent = 'Hazırlanıyor...';
       try {
         const cur = Store.getState().studySchedule;
         const nextSched = await AI.generateStudySchedule(prompt, cur);
         Store.update((d) => { d.studySchedule = nextSched; });
         renderSchedule();
         $('#schedPromptInput').value = '';
+        if (FX) FX.celebrate(btn);
         showToast('Tablo oluşturuldu ve kaydedildi!');
       } catch (err) {
         showToast('Hata: ' + err.message);
       } finally {
-        $('#schedGenBtn').disabled = false;
-        $('#schedGenBtn').textContent = '✨ AI ile Oluştur / Düzenle';
+        btn.disabled = false;
+        if (lbl) lbl.textContent = 'AI ile Oluştur / Düzenle';
       }
     });
 
@@ -858,16 +919,17 @@
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return showToast('Tarayıcın sesli dikteyi desteklemiyor; yazarak isteyebilirsin.');
       const rec = new SR();
+      const lbl = $('#schedVoiceLabel');
       rec.lang = 'tr-TR';
       rec.interimResults = false;
-      $('#schedVoiceBtn').textContent = '🔴 Dinliyor...';
+      if (lbl) lbl.textContent = 'Dinliyor...';
       rec.onresult = (ev) => {
         const text = ev.results?.[0]?.[0]?.transcript || '';
         if (text) $('#schedPromptInput').value = text;
         showToast('Ses alındı! "AI ile Oluştur" butonuna bas.');
       };
       rec.onerror = () => showToast('Mikrofon dinlenemedi.');
-      rec.onend = () => { $('#schedVoiceBtn').textContent = '🎤 Konuş'; };
+      rec.onend = () => { if (lbl) lbl.textContent = 'Konuş'; };
       rec.start();
     });
   }
@@ -993,8 +1055,12 @@
       navigator.clipboard?.writeText($('#fullNoteArea').value).then(() => showToast('Notlar panoya kopyalandı!'));
     });
 
-    $('#flashcardStage').addEventListener('click', () => $('#flashcardStage').classList.toggle('flipped'));
-    $('#flipCardBtn').addEventListener('click', () => $('#flashcardStage').classList.toggle('flipped'));
+    const toggleFlip = () => $('#flashcardStage').classList.toggle('flipped');
+    $('#flashcardStage').addEventListener('click', toggleFlip);
+    $('#flashcardStage').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); toggleFlip(); }
+    });
+    $('#flipCardBtn').addEventListener('click', toggleFlip);
     $('#prevCardBtn').addEventListener('click', () => { cardIndex--; renderFlashcard(); });
     $('#nextCardBtn').addEventListener('click', () => { cardIndex++; renderFlashcard(); });
     $('#cardForm').addEventListener('submit', (e) => {
@@ -1091,6 +1157,7 @@
   }
 
   function init() {
+    if (FX) FX.init();
     const s = Store.getState().settings;
     applyTheme(s.theme || 'obsidian');
     $('#ambientVol').value = s.ambientVol ?? 0.35;

@@ -4,28 +4,62 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FocusForge Pro — Deep Work &amp; Study OS</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.4'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="css/styles.css" />
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script defer src="js/store.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/pro-tools.js"></script>
   <script defer src="js/ai-studio.js"></script>
+  <script defer src="js/fx.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
+  <!-- Unified 1.75px Stroke SVG Icon System -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="ico-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></symbol>
+    <symbol id="ico-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16.5 9 5 9-5"/></symbol>
+    <symbol id="ico-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 16v4"/><path d="M17 18h4"/><path d="M5 4v3"/><path d="M3.5 5.5h3"/></symbol>
+    <symbol id="ico-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3.2 5.5 6 5.5 10.2a5.5 5.5 0 1 1-11 0c0-2.3 1.1-4.3 2.6-6 .2 1.8 1.2 2.8 2.4 3-.4-2.5.4-5.1 2.5-7.2Z"/></symbol>
+    <symbol id="ico-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20v-4"/></symbol>
+    <symbol id="ico-cmd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3Z"/></symbol>
+    <symbol id="ico-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="ico-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="ico-bell-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8c0 2.6.6 4.7 1.3 6.2"/><path d="M17 17H3s3-2 3-9a6 6 0 0 1 .3-1.9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="ico-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+    <symbol id="ico-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></symbol>
+    <symbol id="ico-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></symbol>
+    <symbol id="ico-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></symbol>
+    <symbol id="ico-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="ico-skip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></symbol>
+    <symbol id="ico-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></symbol>
+    <symbol id="ico-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 4h6l1 6 3 3v2H5v-2l3-3 1-6Z"/></symbol>
+    <symbol id="ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="ico-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="ico-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></symbol>
+    <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="ico-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+    <symbol id="ico-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+    <symbol id="ico-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></symbol>
+    <symbol id="ico-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="ico-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.4 17 22l-5-3-5 3 1.5-8.6"/></symbol>
+    <symbol id="ico-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></symbol>
+    <symbol id="ico-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+  </svg>
+
+  <!-- Reactive Ambient Atmosphere Canvas -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
   <div class="app-shell" id="appShell">
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="9"></circle>
-            <path d="M12 7v5l3.5 2"></path>
-          </svg>
+          <svg viewBox="0 0 24 24"><use href="#ico-clock"></use></svg>
         </div>
         <div>
           <div class="brand-name">FocusForge <span class="badge-pro">PRO</span></div>
@@ -37,7 +71,7 @@
       <div class="card-glass xp-card">
         <div class="goal-head">
           <span id="levelTitle">Sv. 1 • Odak Çırağı</span>
-          <strong id="xpText">0 XP</strong>
+          <strong class="mono-num" id="xpText">0 XP</strong>
         </div>
         <div class="progress-track">
           <div class="progress-fill xp-fill" id="xpBar" style="width: 0%"></div>
@@ -46,33 +80,33 @@
 
       <nav class="nav-list" aria-label="Ana Menü">
         <button class="nav-item active" data-view="focus">
-          <span class="nav-icon">⏱</span>
+          <svg class="ico"><use href="#ico-clock"></use></svg>
           <span>Odak</span>
           <kbd>1</kbd>
         </button>
         <button class="nav-item" data-view="tasks">
-          <span class="nav-icon">✓</span>
+          <svg class="ico"><use href="#ico-check"></use></svg>
           <span>Görevler</span>
           <kbd>2</kbd>
         </button>
         <button class="nav-item" data-view="study">
-          <span class="nav-icon">🧠</span>
+          <svg class="ico"><use href="#ico-layers"></use></svg>
           <span>Kartlar &amp; Not</span>
           <kbd>3</kbd>
         </button>
         <button class="nav-item" data-view="ai">
-          <span class="nav-icon">✨</span>
-          <span>AI &amp; PDF Stüdyo</span>
+          <svg class="ico"><use href="#ico-sparkles"></use></svg>
+          <span>AI Stüdyo</span>
           <kbd>4</kbd>
         </button>
         <button class="nav-item" data-view="habits">
-          <span class="nav-icon">🔥</span>
-          <span>Alışkanlıklar</span>
+          <svg class="ico"><use href="#ico-flame"></use></svg>
+          <span>Alışkanlık</span>
           <kbd>5</kbd>
         </button>
         <button class="nav-item" data-view="analytics">
-          <span class="nav-icon">📊</span>
-          <span>Analiz &amp; Rozet</span>
+          <svg class="ico"><use href="#ico-chart"></use></svg>
+          <span>Analiz</span>
           <kbd>6</kbd>
         </button>
       </nav>
@@ -80,7 +114,7 @@
       <div class="sidebar-goal card-glass">
         <div class="goal-head">
           <span>Günlük Hedef</span>
-          <strong id="sidebarGoalText">0 / 120 dk</strong>
+          <strong class="mono-num" id="sidebarGoalText">0 / 120 dk</strong>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="sidebarGoalBar" style="width: 0%"></div>
@@ -89,7 +123,7 @@
 
       <div class="sidebar-footer">
         <button class="btn-ghost w-full" id="openCmdPalette" title="Komut Paleti (Ctrl+K)">
-          <span>⌘ Komut Paleti</span>
+          <span class="inline-ico"><svg class="ico"><use href="#ico-cmd"></use></svg> Komut Paleti</span>
           <kbd>Ctrl+K</kbd>
         </button>
         <div class="theme-pills" role="group" aria-label="Tema Seçimi">
@@ -110,43 +144,55 @@
         </div>
         <div class="topbar-right">
           <div class="ambient-mini">
-            <label for="ambientSelect">Ortam:</label>
-            <select id="ambientSelect" class="select-compact">
-              <option value="off">Kapalı</option>
-              <option value="rain">🌧 Yağmur</option>
-              <option value="brown">🌊 Derin Brown</option>
-              <option value="binaural">🎧 14Hz Odak</option>
-              <option value="cafe">☕ Sıcak Kafe</option>
+            <svg class="ico muted-ico" aria-hidden="true"><use href="#ico-volume"></use></svg>
+            <select id="ambientSelect" class="select-compact" aria-label="Ortam Sesi Seçimi">
+              <option value="off">Sessiz Ortam</option>
+              <option value="rain">Yağmur Akustiği</option>
+              <option value="brown">Derin Brown</option>
+              <option value="binaural">14Hz Beta Odak</option>
+              <option value="cafe">Sıcak Kafe</option>
             </select>
-            <input type="range" id="ambientVol" min="0" max="1" step="0.05" value="0.35" title="Ortam Ses Seviyesi" />
+            <input type="range" id="ambientVol" min="0" max="1" step="0.05" value="0.35" aria-label="Ortam Ses Seviyesi" />
           </div>
-          <button class="icon-btn" id="toggleZenBtn" title="Zen Tam Ekran Modu (F)">⛶</button>
-          <button class="icon-btn" id="toggleNotifyBtn" title="Masaüstü Bildirim İzni">📢</button>
-          <button class="icon-btn" id="toggleSoundBtn" title="Bildirim Sesi Aç/Kapat">🔔</button>
-          <button class="icon-btn" id="openSettingsBtn" title="Zamanlayıcı Ayarları">⚙️</button>
+          <button class="icon-btn" id="toggleZenBtn" aria-label="Zen Tam Ekran Modu" title="Zen Modu (F)">
+            <svg class="ico"><use href="#ico-maximize"></use></svg>
+          </button>
+          <button class="icon-btn" id="toggleNotifyBtn" aria-label="Masaüstü Bildirim İzni" title="Masaüstü Bildirim İzni">
+            <svg class="ico"><use href="#ico-megaphone"></use></svg>
+          </button>
+          <button class="icon-btn" id="toggleSoundBtn" aria-label="Zil Sesi Aç/Kapat" title="Zil Sesi Aç/Kapat">
+            <svg class="ico" id="soundIconUse"><use href="#ico-bell"></use></svg>
+          </button>
+          <button class="icon-btn" id="openSettingsBtn" aria-label="Zamanlayıcı Ayarları" title="Zamanlayıcı Ayarları">
+            <svg class="ico"><use href="#ico-settings"></use></svg>
+          </button>
         </div>
       </header>
 
       <!-- VIEW 1: FOCUS TIMER -->
       <section class="view active" id="view-focus">
         <div class="focus-grid">
-          <div class="card-elevated timer-card">
-            <div class="mode-tabs" role="tablist">
+          <div class="card-elevated spotlight-card timer-card" id="chronoCard">
+            <div class="mode-tabs" role="tablist" aria-label="Zamanlayıcı Modu">
               <button class="mode-tab active" data-mode="focus">Odaklanma</button>
               <button class="mode-tab" data-mode="short">Kısa Mola</button>
               <button class="mode-tab" data-mode="long">Uzun Mola</button>
             </div>
 
-            <div class="timer-ring-wrap">
-              <svg class="timer-svg" viewBox="0 0 260 260">
+            <!-- Signature Swiss Chrono-Dial -->
+            <div class="timer-ring-wrap" id="chronoDialWrap">
+              <div class="dial-aura" id="dialAura" aria-hidden="true"></div>
+              <svg class="timer-svg" viewBox="0 0 280 280" aria-hidden="true">
                 <defs>
                   <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="var(--accent)" />
                     <stop offset="100%" stop-color="var(--accent-2)" />
                   </linearGradient>
                 </defs>
-                <circle class="ring-bg" cx="130" cy="130" r="114"></circle>
-                <circle class="ring-progress" id="timerRing" cx="130" cy="130" r="114"></circle>
+                <g id="dialTicks" class="dial-ticks"></g>
+                <circle class="ring-bg" cx="140" cy="140" r="114"></circle>
+                <circle class="ring-progress" id="timerRing" cx="140" cy="140" r="114"></circle>
+                <circle class="ring-orb" id="ringOrb" cx="254" cy="140" r="5"></circle>
               </svg>
               <div class="timer-center">
                 <div class="timer-digits" id="timerDisplay">25:00</div>
@@ -155,14 +201,26 @@
             </div>
 
             <div class="timer-controls">
-              <button class="btn-secondary" id="resetTimerBtn" title="Sıfırla (R)">↺ Sıfırla</button>
-              <button class="btn-primary btn-lg" id="startPauseBtn">▶ Başlat</button>
-              <button class="btn-secondary" id="skipTimerBtn" title="Sonraki Aşamaya Geç">⏭ Geç</button>
+              <button class="btn-secondary inline-ico" id="resetTimerBtn" title="Sıfırla (R)">
+                <svg class="ico"><use href="#ico-reset"></use></svg>
+                <span>Sıfırla</span>
+              </button>
+              <button class="btn-primary btn-lg inline-ico" id="startPauseBtn">
+                <svg class="ico" id="playPauseIcon"><use href="#ico-play"></use></svg>
+                <span id="startPauseLabel">Başlat</span>
+              </button>
+              <button class="btn-secondary inline-ico" id="skipTimerBtn" title="Sonraki Aşamaya Geç">
+                <svg class="ico"><use href="#ico-skip"></use></svg>
+                <span>Geç</span>
+              </button>
             </div>
 
             <div class="timer-footer-row">
               <div class="session-dots" id="sessionDots" title="4 Pomodoro = 1 Uzun Mola"></div>
-              <button class="btn-ghost btn-sm" id="breathingToggleBtn">🌬 4-7-8 Nefes</button>
+              <button class="btn-ghost btn-sm inline-ico" id="breathingToggleBtn">
+                <svg class="ico"><use href="#ico-wind"></use></svg>
+                <span>4-7-8 Nefes</span>
+              </button>
             </div>
 
             <div class="breathing-box" id="breathingBox" hidden>
@@ -175,7 +233,7 @@
           </div>
 
           <div class="focus-side">
-            <div class="card-elevated">
+            <div class="card-elevated spotlight-card">
               <div class="card-head">
                 <h2>Aktif Görevler</h2>
                 <button class="btn-link" data-jump="tasks">Tümünü Yönet →</button>
@@ -183,20 +241,23 @@
               <div id="focusTaskList" class="mini-task-list"></div>
             </div>
 
-            <div class="card-elevated">
+            <div class="card-elevated spotlight-card">
               <div class="card-head">
                 <h2>Hedef Geri Sayım</h2>
-                <button class="btn-secondary btn-sm" id="addCountdownBtn">+ Ekle</button>
+                <button class="btn-secondary btn-sm inline-ico" id="addCountdownBtn">
+                  <svg class="ico"><use href="#ico-plus"></use></svg>
+                  <span>Hedef</span>
+                </button>
               </div>
               <div id="countdownList" class="countdown-list"></div>
             </div>
 
-            <div class="card-elevated">
+            <div class="card-elevated spotlight-card">
               <div class="card-head">
                 <h2>Hızlı Not</h2>
-                <span class="muted-sm">Otomatik kaydedildi</span>
+                <span class="muted-sm">Otomatik kayıt</span>
               </div>
-              <textarea id="quickNoteArea" class="quick-note" rows="4" placeholder="Aklına gelenleri buraya bırak..."></textarea>
+              <textarea id="quickNoteArea" class="quick-note" rows="4" aria-label="Hızlı Not" placeholder="Çalışırken aklına gelenleri buraya bırak..."></textarea>
             </div>
           </div>
         </div>
@@ -204,17 +265,20 @@
 
       <!-- VIEW 2: TASKS -->
       <section class="view" id="view-tasks">
-        <div class="card-elevated">
+        <div class="card-elevated spotlight-card">
           <form id="taskForm" class="task-form">
-            <input type="text" id="taskTitleInput" placeholder="Yeni görev ekle (örn: Tübitak sunum slaytları)..." required />
-            <input type="text" id="taskTagInput" placeholder="Etiket (Okul, Kod...)" maxlength="18" />
-            <select id="taskPriorityInput">
-              <option value="high">🔴 Yüksek</option>
-              <option value="med" selected>🟡 Orta</option>
-              <option value="low">🟢 Düşük</option>
+            <input type="text" id="taskTitleInput" aria-label="Görev Başlığı" placeholder="Yeni görev ekle (örn: Tübitak sunum slaytları)..." required />
+            <input type="text" id="taskTagInput" aria-label="Görev Etiketi" placeholder="Etiket (Okul, Kod...)" maxlength="18" />
+            <select id="taskPriorityInput" aria-label="Öncelik">
+              <option value="high">Yüksek Öncelik</option>
+              <option value="med" selected>Orta Öncelik</option>
+              <option value="low">Düşük Öncelik</option>
             </select>
-            <input type="number" id="taskEstInput" min="1" max="12" value="2" title="Tahmini Pomodoro" />
-            <button type="submit" class="btn-primary">+ Ekle</button>
+            <input type="number" id="taskEstInput" min="1" max="12" value="2" aria-label="Tahmini Pomodoro" title="Tahmini Pomodoro" />
+            <button type="submit" class="btn-primary inline-ico">
+              <svg class="ico"><use href="#ico-plus"></use></svg>
+              <span>Ekle</span>
+            </button>
           </form>
 
           <div class="filter-bar">
@@ -223,7 +287,7 @@
               <button class="filter-pill" data-task-filter="active">Devam Eden</button>
               <button class="filter-pill" data-task-filter="done">Tamamlanan</button>
             </div>
-            <span class="muted-sm" id="taskSummaryCount">0 görev</span>
+            <span class="muted-sm mono-num" id="taskSummaryCount">0 görev</span>
           </div>
 
           <div id="fullTaskList" class="full-task-list"></div>
@@ -233,18 +297,18 @@
       <!-- VIEW 3: FLASHCARDS & NOTES -->
       <section class="view" id="view-study">
         <div class="study-grid">
-          <div class="card-elevated">
+          <div class="card-elevated spotlight-card">
             <div class="card-head">
-              <h2>Bilgi Kartları (Flashcards)</h2>
-              <span class="muted-sm" id="cardCounter">0 / 0</span>
+              <h2>Bilgi Kartları</h2>
+              <span class="muted-sm mono-num" id="cardCounter">0 / 0</span>
             </div>
 
-            <div class="flashcard-stage" id="flashcardStage" title="Çevirmek için tıkla">
+            <div class="flashcard-stage" id="flashcardStage" tabindex="0" role="button" aria-label="Bilgi kartını çevir">
               <div class="flashcard-inner" id="flashcardInner">
                 <div class="flashcard-face flashcard-front">
                   <span class="deck-badge" id="cardDeckBadge">Genel</span>
                   <p id="cardFrontText">Kart yok</p>
-                  <small>Cevabı görmek için tıkla</small>
+                  <small class="muted-sm">Cevabı görmek için tıkla</small>
                 </div>
                 <div class="flashcard-face flashcard-back">
                   <span class="deck-badge">Cevap</span>
@@ -255,24 +319,30 @@
 
             <div class="card-actions">
               <button class="btn-secondary" id="prevCardBtn">← Önceki</button>
-              <button class="btn-secondary" id="flipCardBtn">⟳ Çevir</button>
+              <button class="btn-secondary" id="flipCardBtn">Çevir</button>
               <button class="btn-primary" id="nextCardBtn">Sonraki →</button>
             </div>
 
             <form id="cardForm" class="card-add-form">
-              <input type="text" id="cardDeckInput" placeholder="Ders / Deste" required />
-              <input type="text" id="cardFrontInput" placeholder="Soru / Kavram" required />
-              <input type="text" id="cardBackInput" placeholder="Cevap / Açıklama" required />
-              <button type="submit" class="btn-primary">+ Kart Ekle</button>
+              <input type="text" id="cardDeckInput" aria-label="Deste Adı" placeholder="Ders / Deste" required />
+              <input type="text" id="cardFrontInput" aria-label="Kart Ön Yüzü" placeholder="Soru / Kavram" required />
+              <input type="text" id="cardBackInput" aria-label="Kart Arka Yüzü" placeholder="Cevap / Açıklama" required />
+              <button type="submit" class="btn-primary inline-ico">
+                <svg class="ico"><use href="#ico-plus"></use></svg>
+                <span>Kart Ekle</span>
+              </button>
             </form>
           </div>
 
-          <div class="card-elevated">
+          <div class="card-elevated spotlight-card">
             <div class="card-head">
               <h2>Çalışma Defteri</h2>
-              <button class="btn-secondary btn-sm" id="copyNotesBtn">📋 Kopyala</button>
+              <button class="btn-secondary btn-sm inline-ico" id="copyNotesBtn">
+                <svg class="ico"><use href="#ico-copy"></use></svg>
+                <span>Kopyala</span>
+              </button>
             </div>
-            <textarea id="fullNoteArea" class="full-note" placeholder="Detaylı ders notlarını veya yapılacakları buraya yaz..."></textarea>
+            <textarea id="fullNoteArea" class="full-note" aria-label="Çalışma Defteri" placeholder="Detaylı ders notlarını veya yapılacakları buraya yaz..."></textarea>
           </div>
         </div>
       </section>
@@ -280,36 +350,46 @@
       <!-- VIEW 4: AI & PDF STUDIO -->
       <section class="view" id="view-ai">
         <div class="study-grid">
-          <div class="card-elevated">
+          <div class="card-elevated spotlight-card">
             <div class="card-head">
-              <h2>📄 PDF / Ders Notu Yükle &amp; Groq AI</h2>
+              <h2>PDF / Ders Notu &amp; Groq AI</h2>
               <span class="status-pill" id="groqStatusBadge">Yerel Mod</span>
             </div>
 
             <div class="groq-key-bar">
-              <input type="password" id="groqKeyInput" placeholder="Groq API Anahtarı (gsk_...) — yalnızca tarayıcıda saklanır" autocomplete="off" />
+              <input type="password" id="groqKeyInput" aria-label="Groq API Anahtarı" placeholder="Groq API Anahtarı (gsk_...) — yalnızca tarayıcıda saklanır" autocomplete="off" />
               <button class="btn-secondary btn-sm" id="saveGroqKeyBtn">Kaydet</button>
-              <button class="btn-danger btn-sm" id="clearGroqKeyBtn" title="Anahtarı Sil">Sil</button>
+              <button class="btn-danger btn-sm" id="clearGroqKeyBtn">Sil</button>
             </div>
 
             <label class="pdf-dropzone" for="pdfFileInput">
               <input type="file" id="pdfFileInput" accept=".pdf,.txt,.md" hidden />
-              <strong>📁 PDF, TXT veya Markdown Dosyası Seç</strong>
+              <svg class="ico dropzone-ico" aria-hidden="true"><use href="#ico-file"></use></svg>
+              <strong>PDF, TXT veya Markdown Dosyası Seç</strong>
               <span class="muted-sm" id="pdfFileName">Ders notunu yükle veya aşağıya metin yapıştır</span>
             </label>
 
-            <textarea id="aiSourceText" class="quick-note" rows="7" placeholder="PDF yüklendiğinde metin buraya otomatik çıkarılır. İstersen doğrudan ders metnini buraya yapıştırabilirsin..."></textarea>
+            <textarea id="aiSourceText" class="quick-note" rows="6" aria-label="Kaynak Metin" placeholder="PDF yüklendiğinde metin buraya otomatik çıkarılır. Doğrudan ders metni de yapıştırabilirsin..."></textarea>
 
             <div class="ai-actions-row">
-              <button class="btn-primary" id="aiGenCardsBtn">🧠 Bilgi Kartları Üret</button>
-              <button class="btn-secondary" id="aiGenSummaryBtn">📝 Özet Çıkar</button>
-              <button class="btn-secondary" id="aiGenQuizBtn">❓ Mini Quiz Oluştur</button>
+              <button class="btn-primary inline-ico" id="aiGenCardsBtn">
+                <svg class="ico"><use href="#ico-layers"></use></svg>
+                <span>Kart Üret</span>
+              </button>
+              <button class="btn-secondary inline-ico" id="aiGenSummaryBtn">
+                <svg class="ico"><use href="#ico-book"></use></svg>
+                <span>Özet Çıkar</span>
+              </button>
+              <button class="btn-secondary inline-ico" id="aiGenQuizBtn">
+                <svg class="ico"><use href="#ico-sparkles"></use></svg>
+                <span>Mini Quiz</span>
+              </button>
             </div>
           </div>
 
-          <div class="card-elevated">
+          <div class="card-elevated spotlight-card">
             <div class="card-head">
-              <h2>✨ AI Çıktısı &amp; İnteraktif Quiz</h2>
+              <h2>AI Çıktısı &amp; İnteraktif Quiz</h2>
               <span class="muted-sm" id="aiStatusLabel">Hazır</span>
             </div>
             <div id="aiOutputArea" class="ai-output">
@@ -319,22 +399,28 @@
         </div>
 
         <!-- AI Study Schedule Builder -->
-        <div class="card-elevated" style="margin-top: 20px;">
+        <div class="card-elevated spotlight-card" style="margin-top: 20px;">
           <div class="card-head">
-            <h2>📅 Konuşarak / AI ile Ders Çalışma Tablosu</h2>
+            <h2 class="inline-ico"><svg class="ico"><use href="#ico-calendar"></use></svg> Konuşarak / AI ile Ders Çalışma Tablosu</h2>
             <div class="backup-actions">
-              <button class="btn-secondary btn-sm" id="schedAddRowBtn">+ Saat Ekle</button>
-              <button class="btn-secondary btn-sm" id="schedAddColBtn">+ Gün Ekle</button>
-              <button class="btn-secondary btn-sm" id="schedCsvBtn">⬇ CSV</button>
-              <button class="btn-secondary btn-sm" id="schedPrintBtn">🖨 PDF</button>
-              <button class="btn-primary btn-sm" id="schedSaveBtn">💾 Kaydet</button>
+              <button class="btn-secondary btn-sm inline-ico" id="schedAddRowBtn"><svg class="ico"><use href="#ico-plus"></use></svg><span>Saat</span></button>
+              <button class="btn-secondary btn-sm inline-ico" id="schedAddColBtn"><svg class="ico"><use href="#ico-plus"></use></svg><span>Gün</span></button>
+              <button class="btn-secondary btn-sm inline-ico" id="schedCsvBtn"><svg class="ico"><use href="#ico-download"></use></svg><span>CSV</span></button>
+              <button class="btn-secondary btn-sm inline-ico" id="schedPrintBtn"><svg class="ico"><use href="#ico-printer"></use></svg><span>PDF</span></button>
+              <button class="btn-primary btn-sm inline-ico" id="schedSaveBtn"><svg class="ico"><use href="#ico-save"></use></svg><span>Kaydet</span></button>
             </div>
           </div>
 
           <div class="sched-prompt-bar">
-            <input type="text" id="schedPromptInput" placeholder="Örn: 5 günlük (Pzt-Cum) 17:00-21:00 arası TYT çalışma tablosu yap veya 'Çarşamba'yı Boşalt'..." />
-            <button class="btn-secondary" id="schedVoiceBtn" title="Mikrofonla Konuşarak İste">🎤 Konuş</button>
-            <button class="btn-primary" id="schedGenBtn">✨ AI ile Oluştur / Düzenle</button>
+            <input type="text" id="schedPromptInput" aria-label="Tablo İsteği" placeholder="Örn: 5 günlük (Pzt-Cum) 17:00-21:00 arası TYT çalışma tablosu yap veya 'Çarşamba'yı boşalt'..." />
+            <button class="btn-secondary inline-ico" id="schedVoiceBtn" title="Mikrofonla Konuşarak İste">
+              <svg class="ico"><use href="#ico-mic"></use></svg>
+              <span id="schedVoiceLabel">Konuş</span>
+            </button>
+            <button class="btn-primary inline-ico" id="schedGenBtn">
+              <svg class="ico"><use href="#ico-sparkles"></use></svg>
+              <span id="schedGenLabel">AI ile Oluştur / Düzenle</span>
+            </button>
           </div>
 
           <div class="sched-table-wrap">
@@ -343,16 +429,19 @@
               <tbody id="schedBody"></tbody>
             </table>
           </div>
-          <div class="muted-sm" style="margin-top: 8px;">İpucu: Tablodaki herhangi bir kutucuğa tıklayıp elle düzenleyebilir, ardından tekrar AI'a "Cumartesi ekle" veya "Saatleri değiştir" diyebilirsin. Tüm değişiklikler kaydedilir.</div>
+          <div class="muted-sm" style="margin-top: 10px;">Tablodaki herhangi bir hücreye tıklayıp doğrudan düzenleyebilir, ardından AI'a yeni revizyon verebilirsin.</div>
         </div>
       </section>
 
       <!-- VIEW 5: HABITS -->
       <section class="view" id="view-habits">
-        <div class="card-elevated">
+        <div class="card-elevated spotlight-card">
           <form id="habitForm" class="habit-form">
-            <input type="text" id="habitTitleInput" placeholder="Yeni günlük alışkanlık (örn: 30 dk İngilizce okuma)..." required />
-            <button type="submit" class="btn-primary">+ Alışkanlık Ekle</button>
+            <input type="text" id="habitTitleInput" aria-label="Alışkanlık Adı" placeholder="Yeni günlük alışkanlık (örn: 30 dk İngilizce okuma)..." required />
+            <button type="submit" class="btn-primary inline-ico">
+              <svg class="ico"><use href="#ico-plus"></use></svg>
+              <span>Alışkanlık Ekle</span>
+            </button>
           </form>
           <div id="habitList" class="habit-list"></div>
         </div>
@@ -361,31 +450,32 @@
       <!-- VIEW 6: ANALYTICS & BADGES -->
       <section class="view" id="view-analytics">
         <div class="stats-row">
-          <div class="card-elevated stat-box">
+          <div class="card-elevated spotlight-card stat-box">
             <span class="stat-label">Bugünkü Odak</span>
             <strong class="stat-val" id="statTodayMin">0 dk</strong>
           </div>
-          <div class="card-elevated stat-box">
+          <div class="card-elevated spotlight-card stat-box">
             <span class="stat-label">7 Günlük Toplam</span>
             <strong class="stat-val" id="statWeekMin">0 dk</strong>
           </div>
-          <div class="card-elevated stat-box">
+          <div class="card-elevated spotlight-card stat-box">
             <span class="stat-label">Tamamlanan Görev</span>
             <strong class="stat-val" id="statDoneTasks">0</strong>
           </div>
-          <div class="card-elevated stat-box">
+          <div class="card-elevated spotlight-card stat-box">
             <span class="stat-label">En Yüksek Seri</span>
             <strong class="stat-val" id="statBestStreak">0 gün</strong>
           </div>
         </div>
 
-        <div class="card-elevated chart-card">
+        <div class="card-elevated spotlight-card chart-card">
           <div class="card-head">
             <h2>Son 7 Gün Odak Performansı (Dakika)</h2>
             <div class="backup-actions">
-              <button class="btn-secondary btn-sm" id="exportBtn">⬇ Yedek İndir</button>
-              <label class="btn-secondary btn-sm file-btn">
-                ⬆ Yedek Yükle
+              <button class="btn-secondary btn-sm inline-ico" id="exportBtn"><svg class="ico"><use href="#ico-download"></use></svg><span>Yedek İndir</span></button>
+              <label class="btn-secondary btn-sm file-btn inline-ico">
+                <svg class="ico"><use href="#ico-upload"></use></svg>
+                <span>Yedek Yükle</span>
                 <input type="file" id="importInput" accept="application/json" hidden />
               </label>
               <button class="btn-danger btn-sm" id="resetDataBtn">Sıfırla</button>
@@ -394,18 +484,21 @@
           <div id="weeklyChart" class="weekly-chart"></div>
         </div>
 
-        <div class="card-elevated" style="margin-top: 20px;">
+        <div class="card-elevated spotlight-card" style="margin-top: 20px;">
           <div class="card-head">
-            <h2>🤖 Haftalık AI Performans Koçu</h2>
-            <button class="btn-primary btn-sm" id="aiCoachBtn">✨ Haftalık AI Analizi Al</button>
+            <h2>Haftalık AI Performans Koçu</h2>
+            <button class="btn-primary btn-sm inline-ico" id="aiCoachBtn">
+              <svg class="ico"><use href="#ico-sparkles"></use></svg>
+              <span id="aiCoachLabel">Haftalık Analiz Al</span>
+            </button>
           </div>
-          <div id="aiCoachOutput" class="muted-sm" style="white-space: pre-wrap;">Son 7 günlük odak süren, görevlerin ve alışkanlıkların üzerinden kişisel koç yorumu almak için butona tıkla.</div>
+          <div id="aiCoachOutput" class="muted-sm coach-output">Son 7 günlük odak süren, görevlerin ve alışkanlıkların üzerinden kişisel koç yorumu almak için butona tıkla.</div>
         </div>
 
-        <div class="card-elevated" style="margin-top: 20px;">
+        <div class="card-elevated spotlight-card" style="margin-top: 20px;">
           <div class="card-head">
             <h2>Başarı Rozetleri</h2>
-            <span class="muted-sm" id="badgeCountLabel">0 / 5 açıldı</span>
+            <span class="muted-sm mono-num" id="badgeCountLabel">0 / 5 açıldı</span>
           </div>
           <div id="badgesGrid" class="badges-grid"></div>
         </div>
@@ -415,10 +508,12 @@
 
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal" hidden>
-    <div class="modal card-elevated">
+    <div class="modal card-elevated" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="card-head">
-        <h2>Zamanlayıcı &amp; Hedef Ayarları</h2>
-        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+        <h2 id="settingsTitle">Zamanlayıcı &amp; Hedef Ayarları</h2>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Kapat">
+          <svg class="ico"><use href="#ico-x"></use></svg>
+        </button>
       </div>
       <form id="settingsForm" class="settings-form">
         <label>Odak Süresi (dk) <input type="number" id="setFocusMin" min="1" max="120" /></label>
@@ -436,12 +531,12 @@
 
   <!-- Command Palette -->
   <div class="modal-backdrop" id="cmdModal" hidden>
-    <div class="modal cmd-modal card-elevated">
+    <div class="modal cmd-modal card-elevated" role="dialog" aria-modal="true" aria-label="Komut Paleti">
       <input type="text" id="cmdInput" class="cmd-input" placeholder="Komut ara... (örn: Zen, AI, PDF, Tema, Yağmur)" />
       <div id="cmdList" class="cmd-list"></div>
     </div>
   </div>
 
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
