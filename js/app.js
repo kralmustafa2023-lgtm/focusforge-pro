@@ -464,6 +464,86 @@
     if (badge) badge.textContent = hasKey ? 'Groq AI Aktif ⚡' : 'Yerel Mod (Key Yok)';
   }
 
+  function renderSchedule() {
+    const thead = $('#schedHead');
+    const tbody = $('#schedBody');
+    if (!thead || !tbody) return;
+    const sched = Store.getState().studySchedule || { days: ['Pazartesi', 'Salı'], rows: [] };
+    thead.innerHTML = '';
+    tbody.innerHTML = '';
+
+    const hr = document.createElement('tr');
+    const timeTh = document.createElement('th');
+    timeTh.textContent = 'Saat';
+    hr.appendChild(timeTh);
+
+    (sched.days || []).forEach((day, di) => {
+      const th = document.createElement('th');
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'sched-cell-input';
+      inp.value = day;
+      inp.style.fontWeight = '700';
+      inp.addEventListener('input', () => {
+        Store.update((d) => { if (d.studySchedule?.days) d.studySchedule.days[di] = inp.value; });
+      });
+      th.appendChild(inp);
+      hr.appendChild(th);
+    });
+
+    const actTh = document.createElement('th');
+    actTh.textContent = '';
+    hr.appendChild(actTh);
+    thead.appendChild(hr);
+
+    (sched.rows || []).forEach((row, ri) => {
+      const tr = document.createElement('tr');
+      const timeTd = document.createElement('td');
+      const timeInp = document.createElement('input');
+      timeInp.type = 'text';
+      timeInp.className = 'sched-cell-input sched-time-input';
+      timeInp.value = row.time || '';
+      timeInp.addEventListener('input', () => {
+        Store.update((d) => { if (d.studySchedule?.rows?.[ri]) d.studySchedule.rows[ri].time = timeInp.value; });
+      });
+      timeTd.appendChild(timeInp);
+      tr.appendChild(timeTd);
+
+      (sched.days || []).forEach((_, ci) => {
+        const td = document.createElement('td');
+        const cellInp = document.createElement('input');
+        cellInp.type = 'text';
+        cellInp.className = 'sched-cell-input';
+        cellInp.value = (row.cells && row.cells[ci]) || '';
+        cellInp.addEventListener('input', () => {
+          Store.update((d) => {
+            const target = d.studySchedule?.rows?.[ri];
+            if (target) {
+              target.cells = target.cells || [];
+              target.cells[ci] = cellInp.value;
+            }
+          });
+        });
+        td.appendChild(cellInp);
+        tr.appendChild(td);
+      });
+
+      const delTd = document.createElement('td');
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn-danger btn-sm';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', () => {
+        Store.update((d) => {
+          if (d.studySchedule?.rows) d.studySchedule.rows.splice(ri, 1);
+        });
+        renderSchedule();
+      });
+      delTd.appendChild(delBtn);
+      tr.appendChild(delTd);
+      tbody.appendChild(tr);
+    });
+  }
+
   function renderAll() {
     renderGoalXPAndBanner();
     renderTasks();
@@ -473,6 +553,7 @@
     renderAnalyticsAndBadges();
     renderNotes();
     renderAIStatus();
+    renderSchedule();
   }
 
   const COMMANDS = [
@@ -673,6 +754,69 @@
         $('#aiStatusLabel').textContent = 'Hata';
         showToast('Hata: ' + err.message);
       }
+    });
+
+    // Study Schedule Builder (AI + Voice + Manual Edit)
+    $('#schedAddRowBtn')?.addEventListener('click', () => {
+      Store.update((d) => {
+        const s = d.studySchedule;
+        if (!s) return;
+        s.rows.push({ time: '19:00 - 20:00', cells: s.days.map(() => '') });
+      });
+      renderSchedule();
+    });
+
+    $('#schedAddColBtn')?.addEventListener('click', () => {
+      Store.update((d) => {
+        const s = d.studySchedule;
+        if (!s) return;
+        s.days.push('Yeni Gün');
+        s.rows.forEach((r) => { r.cells = r.cells || []; r.cells.push(''); });
+      });
+      renderSchedule();
+    });
+
+    $('#schedSaveBtn')?.addEventListener('click', () => {
+      Store.update((d) => { d.studySchedule = d.studySchedule; });
+      showToast('Ders çalışma tablosu kalıcı olarak kaydedildi!');
+    });
+
+    $('#schedGenBtn')?.addEventListener('click', async () => {
+      const prompt = $('#schedPromptInput').value.trim();
+      if (!prompt) return showToast('Lütfen tablo için isteğini yaz veya mikrofonla konuş.');
+      if (!AI || !AI.generateStudySchedule) return showToast('AI modülü yüklenemedi.');
+      $('#schedGenBtn').disabled = true;
+      $('#schedGenBtn').textContent = '⏳ Hazırlanıyor...';
+      try {
+        const cur = Store.getState().studySchedule;
+        const nextSched = await AI.generateStudySchedule(prompt, cur);
+        Store.update((d) => { d.studySchedule = nextSched; });
+        renderSchedule();
+        $('#schedPromptInput').value = '';
+        showToast('Tablo oluşturuldu ve kaydedildi!');
+      } catch (err) {
+        showToast('Hata: ' + err.message);
+      } finally {
+        $('#schedGenBtn').disabled = false;
+        $('#schedGenBtn').textContent = '✨ AI ile Oluştur / Düzenle';
+      }
+    });
+
+    $('#schedVoiceBtn')?.addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast('Tarayıcın sesli dikteyi desteklemiyor; yazarak isteyebilirsin.');
+      const rec = new SR();
+      rec.lang = 'tr-TR';
+      rec.interimResults = false;
+      $('#schedVoiceBtn').textContent = '🔴 Dinliyor...';
+      rec.onresult = (ev) => {
+        const text = ev.results?.[0]?.[0]?.transcript || '';
+        if (text) $('#schedPromptInput').value = text;
+        showToast('Ses alındı! "AI ile Oluştur" butonuna bas.');
+      };
+      rec.onerror = () => showToast('Mikrofon dinlenemedi.');
+      rec.onend = () => { $('#schedVoiceBtn').textContent = '🎤 Konuş'; };
+      rec.start();
     });
   }
 

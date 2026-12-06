@@ -160,6 +160,66 @@
     });
   }
 
+  const DEFAULT_STUDY_SCHEDULE = {
+    title: 'Haftalık Ders Çalışma Programı',
+    days: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'],
+    rows: [
+      { time: '16:00 - 17:00', cells: ['Matematik', 'Fizik', 'Edebiyat', 'Kimya', 'İngilizce'] },
+      { time: '17:30 - 18:30', cells: ['Soru Çözümü', 'Paragraf', 'Matematik', 'Tekrar', 'Deneme'] },
+    ],
+  };
+
+  function localStudySchedule(promptText, currentSchedule) {
+    const prompt = String(promptText || '');
+    const namedDays = DEFAULT_STUDY_SCHEDULE.days.filter(function (day) {
+      return prompt.toLocaleLowerCase('tr').indexOf(day.toLocaleLowerCase('tr')) >= 0;
+    });
+    const countMatch = prompt.match(/\b(3|5|6|7)\s*(?:gün|gun)\b/i);
+    let days = namedDays.length ? namedDays : null;
+    if (!days && countMatch) {
+      const week = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+      days = week.slice(0, Number(countMatch[1]));
+    }
+    if (!days) {
+      const source = currentSchedule && Array.isArray(currentSchedule.days) && Array.isArray(currentSchedule.rows)
+        ? currentSchedule : DEFAULT_STUDY_SCHEDULE;
+      return JSON.parse(JSON.stringify(source));
+    }
+    const subjects = ['Matematik', 'Fizik', 'Edebiyat', 'Kimya', 'İngilizce', 'Biyoloji', 'Tarih'];
+    const source = currentSchedule && Array.isArray(currentSchedule.rows) ? currentSchedule : null;
+    const rows = (source && source.rows.length ? source.rows : DEFAULT_STUDY_SCHEDULE.rows).map(function (row, rowIndex) {
+      return {
+        time: String(row.time || (rowIndex === 0 ? '16:00 - 17:00' : '17:30 - 18:30')),
+        cells: days.map(function (_, index) {
+          return row.cells && row.cells[index] ? String(row.cells[index]) : subjects[(index + rowIndex) % subjects.length];
+        }),
+      };
+    });
+    return { title: String((source && source.title) || DEFAULT_STUDY_SCHEDULE.title), days: days, rows: rows };
+  }
+
+  async function generateStudySchedule(promptText, currentSchedule) {
+    if (!getApiKey()) return localStudySchedule(promptText, currentSchedule);
+    const context = currentSchedule ? '\n\nMevcut program: ' + JSON.stringify(currentSchedule) +
+      '\nKullanıcının düzenleme isteğini mevcut tabloya uygula. Her rows[i].cells.length, days.length değerine eşit olsun.' : '';
+    const raw = await callGroq(
+      'Bir ders çalışma programı oluştur veya düzenle. Türkçe yanıt ver ve yalnızca geçerli JSON döndür: { "title": "...", "days": ["..."], "rows": [{ "time": "16:00 - 17:00", "cells": ["..."] }] }. Her satır için cells dizisinin uzunluğu days dizisinin uzunluğuna eşit olmalı. JSON dışında metin ekleme.',
+      String(promptText || 'Dengeli bir haftalık ders çalışma programı oluştur.') + context
+    );
+    const result = parseJson(raw);
+    if (!result || typeof result !== 'object' || typeof result.title !== 'string' ||
+        !Array.isArray(result.days) || !Array.isArray(result.rows)) {
+      throw new Error('Ders programı geçerli JSON biçiminde oluşturulamadı.');
+    }
+    result.days = result.days.map(String);
+    result.rows = result.rows.filter(function (row) { return row && Array.isArray(row.cells); }).map(function (row) {
+      const cells = row.cells.map(String).slice(0, result.days.length);
+      while (cells.length < result.days.length) cells.push('');
+      return { time: String(row.time || ''), cells: cells };
+    });
+    return result;
+  }
+
   root.FocusAI = {
     getApiKey: getApiKey,
     setApiKey: setApiKey,
@@ -169,5 +229,6 @@
     generateFlashcards: generateFlashcards,
     generateSummary: generateSummary,
     generateQuiz: generateQuiz,
+    generateStudySchedule: generateStudySchedule,
   };
 })(window);

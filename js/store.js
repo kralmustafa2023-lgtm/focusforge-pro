@@ -22,6 +22,14 @@
         ambientVol: 0.35,
         soundEnabled: true,
       },
+      studySchedule: {
+        title: 'Haftalık Ders Çalışma Programı',
+        days: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'],
+        rows: [
+          { time: '16:00 - 17:00', cells: ['Matematik', 'Fizik', 'Edebiyat', 'Kimya', 'İngilizce'] },
+          { time: '17:30 - 18:30', cells: ['Soru Çözümü', 'Paragraf', 'Matematik', 'Tekrar', 'Deneme'] },
+        ],
+      },
       pinnedTaskId: 't1',
       tasks: [
         { id: 't1', title: 'TÜBİTAK 4006 proje raporunu gözden geçir', tag: 'Okul', priority: 'high', estPomodoros: 3, donePomodoros: 1, done: false },
@@ -65,6 +73,11 @@
       ...source,
       settings: { ...def.settings, ...(source.settings || {}) },
     };
+
+    if (!merged.studySchedule || typeof merged.studySchedule !== 'object' ||
+        !Array.isArray(merged.studySchedule.days) || !Array.isArray(merged.studySchedule.rows)) {
+      merged.studySchedule = def.studySchedule;
+    }
 
     if (merged.xp == null || !Number.isFinite(Number(merged.xp))) {
       merged.xp = def.xp;

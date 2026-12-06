@@ -316,6 +316,32 @@
             </div>
           </div>
         </div>
+
+        <!-- AI Study Schedule Builder -->
+        <div class="card-elevated" style="margin-top: 20px;">
+          <div class="card-head">
+            <h2>📅 Konuşarak / AI ile Ders Çalışma Tablosu</h2>
+            <div class="backup-actions">
+              <button class="btn-secondary btn-sm" id="schedAddRowBtn">+ Saat Ekle</button>
+              <button class="btn-secondary btn-sm" id="schedAddColBtn">+ Gün Ekle</button>
+              <button class="btn-primary btn-sm" id="schedSaveBtn">💾 Kaydet</button>
+            </div>
+          </div>
+
+          <div class="sched-prompt-bar">
+            <input type="text" id="schedPromptInput" placeholder="Örn: 5 günlük (Pzt-Cum) 17:00-21:00 arası TYT çalışma tablosu yap veya 'Çarşamba'yı Boşalt'..." />
+            <button class="btn-secondary" id="schedVoiceBtn" title="Mikrofonla Konuşarak İste">🎤 Konuş</button>
+            <button class="btn-primary" id="schedGenBtn">✨ AI ile Oluştur / Düzenle</button>
+          </div>
+
+          <div class="sched-table-wrap">
+            <table class="sched-table" id="schedTable">
+              <thead id="schedHead"></thead>
+              <tbody id="schedBody"></tbody>
+            </table>
+          </div>
+          <div class="muted-sm" style="margin-top: 8px;">İpucu: Tablodaki herhangi bir kutucuğa tıklayıp elle düzenleyebilir, ardından tekrar AI'a "Cumartesi ekle" veya "Saatleri değiştir" diyebilirsin. Tüm değişiklikler kaydedilir.</div>
+        </div>
       </section>
 
       <!-- VIEW 5: HABITS -->
