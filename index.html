@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusForge Pro — Deep Work &amp; Study OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/pro-tools.js"></script>
+  <script defer src="js/ai-studio.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3.5 2"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">FocusForge <span class="badge-pro">PRO</span></div>
+          <div class="brand-sub">Deep Work &amp; Study OS</div>
+        </div>
+      </div>
+
+      <!-- XP / Level Card -->
+      <div class="card-glass xp-card">
+        <div class="goal-head">
+          <span id="levelTitle">Sv. 1 • Odak Çırağı</span>
+          <strong id="xpText">0 XP</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill xp-fill" id="xpBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Ana Menü">
+        <button class="nav-item active" data-view="focus">
+          <span class="nav-icon">⏱</span>
+          <span>Odak</span>
+          <kbd>1</kbd>
+        </button>
+        <button class="nav-item" data-view="tasks">
+          <span class="nav-icon">✓</span>
+          <span>Görevler</span>
+          <kbd>2</kbd>
+        </button>
+        <button class="nav-item" data-view="study">
+          <span class="nav-icon">🧠</span>
+          <span>Kartlar &amp; Not</span>
+          <kbd>3</kbd>
+        </button>
+        <button class="nav-item" data-view="ai">
+          <span class="nav-icon">✨</span>
+          <span>AI &amp; PDF Stüdyo</span>
+          <kbd>4</kbd>
+        </button>
+        <button class="nav-item" data-view="habits">
+          <span class="nav-icon">🔥</span>
+          <span>Alışkanlıklar</span>
+          <kbd>5</kbd>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <span class="nav-icon">📊</span>
+          <span>Analiz &amp; Rozet</span>
+          <kbd>6</kbd>
+        </button>
+      </nav>
+
+      <div class="sidebar-goal card-glass">
+        <div class="goal-head">
+          <span>Günlük Hedef</span>
+          <strong id="sidebarGoalText">0 / 120 dk</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="sidebarGoalBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-ghost w-full" id="openCmdPalette" title="Komut Paleti (Ctrl+K)">
+          <span>⌘ Komut Paleti</span>
+          <kbd>Ctrl+K</kbd>
+        </button>
+        <div class="theme-pills" role="group" aria-label="Tema Seçimi">
+          <button class="theme-pill active" data-theme-btn="obsidian">Obsidian</button>
+          <button class="theme-pill" data-theme-btn="indigo">Indigo</button>
+          <button class="theme-pill" data-theme-btn="emerald">Emerald</button>
+          <button class="theme-pill" data-theme-btn="paper">Light</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="viewTitle">Odak &amp; Zamanlayıcı</h1>
+          <span class="status-pill" id="activeTaskBanner">Sabitlenmiş görev yok</span>
+        </div>
+        <div class="topbar-right">
+          <div class="ambient-mini">
+            <label for="ambientSelect">Ortam:</label>
+            <select id="ambientSelect" class="select-compact">
+              <option value="off">Kapalı</option>
+              <option value="rain">🌧 Yağmur</option>
+              <option value="brown">🌊 Derin Brown</option>
+              <option value="binaural">🎧 14Hz Odak</option>
+              <option value="cafe">☕ Sıcak Kafe</option>
+            </select>
+            <input type="range" id="ambientVol" min="0" max="1" step="0.05" value="0.35" title="Ortam Ses Seviyesi" />
+          </div>
+          <button class="icon-btn" id="toggleZenBtn" title="Zen Tam Ekran Modu (F)">⛶</button>
+          <button class="icon-btn" id="toggleNotifyBtn" title="Masaüstü Bildirim İzni">📢</button>
+          <button class="icon-btn" id="toggleSoundBtn" title="Bildirim Sesi Aç/Kapat">🔔</button>
+          <button class="icon-btn" id="openSettingsBtn" title="Zamanlayıcı Ayarları">⚙️</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: FOCUS TIMER -->
+      <section class="view active" id="view-focus">
+        <div class="focus-grid">
+          <div class="card-elevated timer-card">
+            <div class="mode-tabs" role="tablist">
+              <button class="mode-tab active" data-mode="focus">Odaklanma</button>
+              <button class="mode-tab" data-mode="short">Kısa Mola</button>
+              <button class="mode-tab" data-mode="long">Uzun Mola</button>
+            </div>
+
+            <div class="timer-ring-wrap">
+              <svg class="timer-svg" viewBox="0 0 260 260">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--accent)" />
+                    <stop offset="100%" stop-color="var(--accent-2)" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="130" cy="130" r="114"></circle>
+                <circle class="ring-progress" id="timerRing" cx="130" cy="130" r="114"></circle>
+              </svg>
+              <div class="timer-center">
+                <div class="timer-digits" id="timerDisplay">25:00</div>
+                <div class="timer-state" id="timerStateLabel">Hazır • Space ile başlat</div>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button class="btn-secondary" id="resetTimerBtn" title="Sıfırla (R)">↺ Sıfırla</button>
+              <button class="btn-primary btn-lg" id="startPauseBtn">▶ Başlat</button>
+              <button class="btn-secondary" id="skipTimerBtn" title="Sonraki Aşamaya Geç">⏭ Geç</button>
+            </div>
+
+            <div class="timer-footer-row">
+              <div class="session-dots" id="sessionDots" title="4 Pomodoro = 1 Uzun Mola"></div>
+              <button class="btn-ghost btn-sm" id="breathingToggleBtn">🌬 4-7-8 Nefes</button>
+            </div>
+
+            <div class="breathing-box" id="breathingBox" hidden>
+              <div class="breath-circle" id="breathCircle"></div>
+              <div>
+                <strong id="breathPhase">Nefes Al (4 sn)</strong>
+                <div class="muted-sm" id="breathSub">Mola sırasında zihnini dinlendir</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="focus-side">
+            <div class="card-elevated">
+              <div class="card-head">
+                <h2>Aktif Görevler</h2>
+                <button class="btn-link" data-jump="tasks">Tümünü Yönet →</button>
+              </div>
+              <div id="focusTaskList" class="mini-task-list"></div>
+            </div>
+
+            <div class="card-elevated">
+              <div class="card-head">
+                <h2>Hedef Geri Sayım</h2>
+                <button class="btn-secondary btn-sm" id="addCountdownBtn">+ Ekle</button>
+              </div>
+              <div id="countdownList" class="countdown-list"></div>
+            </div>
+
+            <div class="card-elevated">
+              <div class="card-head">
+                <h2>Hızlı Not</h2>
+                <span class="muted-sm">Otomatik kaydedildi</span>
+              </div>
+              <textarea id="quickNoteArea" class="quick-note" rows="4" placeholder="Aklına gelenleri buraya bırak..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: TASKS -->
+      <section class="view" id="view-tasks">
+        <div class="card-elevated">
+          <form id="taskForm" class="task-form">
+            <input type="text" id="taskTitleInput" placeholder="Yeni görev ekle (örn: Tübitak sunum slaytları)..." required />
+            <input type="text" id="taskTagInput" placeholder="Etiket (Okul, Kod...)" maxlength="18" />
+            <select id="taskPriorityInput">
+              <option value="high">🔴 Yüksek</option>
+              <option value="med" selected>🟡 Orta</option>
+              <option value="low">🟢 Düşük</option>
+            </select>
+            <input type="number" id="taskEstInput" min="1" max="12" value="2" title="Tahmini Pomodoro" />
+            <button type="submit" class="btn-primary">+ Ekle</button>
+          </form>
+
+          <div class="filter-bar">
+            <div class="filter-pills">
+              <button class="filter-pill active" data-task-filter="all">Tümü</button>
+              <button class="filter-pill" data-task-filter="active">Devam Eden</button>
+              <button class="filter-pill" data-task-filter="done">Tamamlanan</button>
+            </div>
+            <span class="muted-sm" id="taskSummaryCount">0 görev</span>
+          </div>
+
+          <div id="fullTaskList" class="full-task-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: FLASHCARDS & NOTES -->
+      <section class="view" id="view-study">
+        <div class="study-grid">
+          <div class="card-elevated">
+            <div class="card-head">
+              <h2>Bilgi Kartları (Flashcards)</h2>
+              <span class="muted-sm" id="cardCounter">0 / 0</span>
+            </div>
+
+            <div class="flashcard-stage" id="flashcardStage" title="Çevirmek için tıkla">
+              <div class="flashcard-inner" id="flashcardInner">
+                <div class="flashcard-face flashcard-front">
+                  <span class="deck-badge" id="cardDeckBadge">Genel</span>
+                  <p id="cardFrontText">Kart yok</p>
+                  <small>Cevabı görmek için tıkla</small>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <span class="deck-badge">Cevap</span>
+                  <p id="cardBackText">-</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button class="btn-secondary" id="prevCardBtn">← Önceki</button>
+              <button class="btn-secondary" id="flipCardBtn">⟳ Çevir</button>
+              <button class="btn-primary" id="nextCardBtn">Sonraki →</button>
+            </div>
+
+            <form id="cardForm" class="card-add-form">
+              <input type="text" id="cardDeckInput" placeholder="Ders / Deste" required />
+              <input type="text" id="cardFrontInput" placeholder="Soru / Kavram" required />
+              <input type="text" id="cardBackInput" placeholder="Cevap / Açıklama" required />
+              <button type="submit" class="btn-primary">+ Kart Ekle</button>
+            </form>
+          </div>
+
+          <div class="card-elevated">
+            <div class="card-head">
+              <h2>Çalışma Defteri</h2>
+              <button class="btn-secondary btn-sm" id="copyNotesBtn">📋 Kopyala</button>
+            </div>
+            <textarea id="fullNoteArea" class="full-note" placeholder="Detaylı ders notlarını veya yapılacakları buraya yaz..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: AI & PDF STUDIO -->
+      <section class="view" id="view-ai">
+        <div class="study-grid">
+          <div class="card-elevated">
+            <div class="card-head">
+              <h2>📄 PDF / Ders Notu Yükle &amp; Groq AI</h2>
+              <span class="status-pill" id="groqStatusBadge">Yerel Mod</span>
+            </div>
+
+            <div class="groq-key-bar">
+              <input type="password" id="groqKeyInput" placeholder="Groq API Anahtarı (gsk_...) — yalnızca tarayıcıda saklanır" autocomplete="off" />
+              <button class="btn-secondary btn-sm" id="saveGroqKeyBtn">Kaydet</button>
+              <button class="btn-danger btn-sm" id="clearGroqKeyBtn" title="Anahtarı Sil">Sil</button>
+            </div>
+
+            <label class="pdf-dropzone" for="pdfFileInput">
+              <input type="file" id="pdfFileInput" accept=".pdf,.txt,.md" hidden />
+              <strong>📁 PDF, TXT veya Markdown Dosyası Seç</strong>
+              <span class="muted-sm" id="pdfFileName">Ders notunu yükle veya aşağıya metin yapıştır</span>
+            </label>
+
+            <textarea id="aiSourceText" class="quick-note" rows="7" placeholder="PDF yüklendiğinde metin buraya otomatik çıkarılır. İstersen doğrudan ders metnini buraya yapıştırabilirsin..."></textarea>
+
+            <div class="ai-actions-row">
+              <button class="btn-primary" id="aiGenCardsBtn">🧠 Bilgi Kartları Üret</button>
+              <button class="btn-secondary" id="aiGenSummaryBtn">📝 Özet Çıkar</button>
+              <button class="btn-secondary" id="aiGenQuizBtn">❓ Mini Quiz Oluştur</button>
+            </div>
+          </div>
+
+          <div class="card-elevated">
+            <div class="card-head">
+              <h2>✨ AI Çıktısı &amp; İnteraktif Quiz</h2>
+              <span class="muted-sm" id="aiStatusLabel">Hazır</span>
+            </div>
+            <div id="aiOutputArea" class="ai-output">
+              <div class="muted-sm">Bir PDF/metin yükleyip soldaki butonlardan birini seçtiğinde özet, otomatik kartlar veya interaktif quiz burada görünür.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: HABITS -->
+      <section class="view" id="view-habits">
+        <div class="card-elevated">
+          <form id="habitForm" class="habit-form">
+            <input type="text" id="habitTitleInput" placeholder="Yeni günlük alışkanlık (örn: 30 dk İngilizce okuma)..." required />
+            <button type="submit" class="btn-primary">+ Alışkanlık Ekle</button>
+          </form>
+          <div id="habitList" class="habit-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ANALYTICS & BADGES -->
+      <section class="view" id="view-analytics">
+        <div class="stats-row">
+          <div class="card-elevated stat-box">
+            <span class="stat-label">Bugünkü Odak</span>
+            <strong class="stat-val" id="statTodayMin">0 dk</strong>
+          </div>
+          <div class="card-elevated stat-box">
+            <span class="stat-label">7 Günlük Toplam</span>
+            <strong class="stat-val" id="statWeekMin">0 dk</strong>
+          </div>
+          <div class="card-elevated stat-box">
+            <span class="stat-label">Tamamlanan Görev</span>
+            <strong class="stat-val" id="statDoneTasks">0</strong>
+          </div>
+          <div class="card-elevated stat-box">
+            <span class="stat-label">En Yüksek Seri</span>
+            <strong class="stat-val" id="statBestStreak">0 gün</strong>
+          </div>
+        </div>
+
+        <div class="card-elevated chart-card">
+          <div class="card-head">
+            <h2>Son 7 Gün Odak Performansı (Dakika)</h2>
+            <div class="backup-actions">
+              <button class="btn-secondary btn-sm" id="exportBtn">⬇ Yedek İndir</button>
+              <label class="btn-secondary btn-sm file-btn">
+                ⬆ Yedek Yükle
+                <input type="file" id="importInput" accept="application/json" hidden />
+              </label>
+              <button class="btn-danger btn-sm" id="resetDataBtn">Sıfırla</button>
+            </div>
+          </div>
+          <div id="weeklyChart" class="weekly-chart"></div>
+        </div>
+
+        <div class="card-elevated" style="margin-top: 20px;">
+          <div class="card-head">
+            <h2>Başarı Rozetleri</h2>
+            <span class="muted-sm" id="badgeCountLabel">0 / 5 açıldı</span>
+          </div>
+          <div id="badgesGrid" class="badges-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal card-elevated">
+      <div class="card-head">
+        <h2>Zamanlayıcı &amp; Hedef Ayarları</h2>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <form id="settingsForm" class="settings-form">
+        <label>Odak Süresi (dk) <input type="number" id="setFocusMin" min="1" max="120" /></label>
+        <label>Kısa Mola (dk) <input type="number" id="setShortMin" min="1" max="30" /></label>
+        <label>Uzun Mola (dk) <input type="number" id="setLongMin" min="5" max="60" /></label>
+        <label>Günlük Odak Hedefi (dk) <input type="number" id="setGoalMin" min="15" max="600" /></label>
+        <label class="check-row"><input type="checkbox" id="setAutoBreak" /> Odak bitince molayı otomatik başlat</label>
+        <label class="check-row"><input type="checkbox" id="setAutoFocus" /> Mola bitince odağı otomatik başlat</label>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Command Palette -->
+  <div class="modal-backdrop" id="cmdModal" hidden>
+    <div class="modal cmd-modal card-elevated">
+      <input type="text" id="cmdInput" class="cmd-input" placeholder="Komut ara... (örn: Zen, AI, PDF, Tema, Yağmur)" />
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Secrets & local env
+.env
+.env.*
+*.key
+*secret*
+*api-key*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/
