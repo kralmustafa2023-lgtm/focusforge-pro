@@ -4,18 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FocusForge Pro — Deep Work &amp; Study OS</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#080b12" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234338ca' stroke-width='2.2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css?v=3" />
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script defer src="js/store.js"></script>
-  <script defer src="js/audio.js"></script>
-  <script defer src="js/pro-tools.js"></script>
-  <script defer src="js/ai-studio.js"></script>
-  <script defer src="js/fx.js"></script>
-  <script defer src="js/app.js"></script>
+  <script defer src="js/store.js?v=3"></script>
+  <script defer src="js/audio.js?v=3"></script>
+  <script defer src="js/pro-tools.js?v=3"></script>
+  <script defer src="js/ai-studio.js?v=3"></script>
+  <script defer src="js/quotes.js?v=3"></script>
+  <script defer src="js/fx.js?v=3"></script>
+  <script defer src="js/app.js?v=3"></script>
 </head>
 <body>
-  <!-- Unified 1.75px Stroke SVG Icon System -->
+  <!-- Unified 1.75px Stroke SVG Icon Sprite -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="ico-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
     <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></symbol>
@@ -51,135 +54,119 @@
     <symbol id="ico-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
   </svg>
 
-  <!-- Reactive Ambient Atmosphere Canvas -->
+  <!-- Animated Ambient Orbs + Reactive Particle Canvas -->
+  <div class="ambient-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
   <canvas id="ambientCanvas" aria-hidden="true"></canvas>
 
-  <div class="app-shell" id="appShell">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="brand">
+  <div class="bento-app" id="appShell">
+    <!-- FLOATING CAPSULE TOP DOCK (Replaces Old Left Sidebar!) -->
+    <header class="floating-dock">
+      <div class="dock-brand">
         <div class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 24 24"><use href="#ico-clock"></use></svg>
         </div>
-        <div>
-          <div class="brand-name">FocusForge <span class="badge-pro">PRO</span></div>
-          <div class="brand-sub">Deep Work &amp; Study OS</div>
+        <div class="brand-text">
+          <span class="brand-name">FocusForge</span>
+          <span class="badge-pro">PRO</span>
         </div>
       </div>
 
-      <!-- XP / Level Card -->
-      <div class="card-glass xp-card">
-        <div class="goal-head">
-          <span id="levelTitle">Sv. 1 • Odak Çırağı</span>
-          <strong class="mono-num" id="xpText">0 XP</strong>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill xp-fill" id="xpBar" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <nav class="nav-list" aria-label="Ana Menü">
+      <nav class="dock-nav" aria-label="Ana Menü">
         <button class="nav-item active" data-view="focus">
           <svg class="ico"><use href="#ico-clock"></use></svg>
           <span>Odak</span>
-          <kbd>1</kbd>
         </button>
         <button class="nav-item" data-view="tasks">
           <svg class="ico"><use href="#ico-check"></use></svg>
           <span>Görevler</span>
-          <kbd>2</kbd>
         </button>
         <button class="nav-item" data-view="study">
           <svg class="ico"><use href="#ico-layers"></use></svg>
-          <span>Kartlar &amp; Not</span>
-          <kbd>3</kbd>
+          <span>Kartlar</span>
         </button>
         <button class="nav-item" data-view="ai">
           <svg class="ico"><use href="#ico-sparkles"></use></svg>
           <span>AI Stüdyo</span>
-          <kbd>4</kbd>
         </button>
         <button class="nav-item" data-view="habits">
           <svg class="ico"><use href="#ico-flame"></use></svg>
           <span>Alışkanlık</span>
-          <kbd>5</kbd>
         </button>
         <button class="nav-item" data-view="analytics">
           <svg class="ico"><use href="#ico-chart"></use></svg>
           <span>Analiz</span>
-          <kbd>6</kbd>
         </button>
       </nav>
 
-      <div class="sidebar-goal card-glass">
-        <div class="goal-head">
-          <span>Günlük Hedef</span>
-          <strong class="mono-num" id="sidebarGoalText">0 / 120 dk</strong>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="sidebarGoalBar" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <div class="sidebar-footer">
-        <button class="btn-ghost w-full" id="openCmdPalette" title="Komut Paleti (Ctrl+K)">
-          <span class="inline-ico"><svg class="ico"><use href="#ico-cmd"></use></svg> Komut Paleti</span>
-          <kbd>Ctrl+K</kbd>
-        </button>
-        <div class="theme-pills" role="group" aria-label="Tema Seçimi">
-          <button class="theme-pill active" data-theme-btn="obsidian">Obsidian</button>
-          <button class="theme-pill" data-theme-btn="indigo">Indigo</button>
+      <div class="dock-actions">
+        <div class="theme-switcher" role="group" aria-label="Görsel Dünya Seçimi">
+          <button class="theme-pill active" data-theme-btn="obsidian">Arc Dark</button>
+          <button class="theme-pill" data-theme-btn="neon">Neon</button>
+          <button class="theme-pill" data-theme-btn="daylight">Daylight</button>
           <button class="theme-pill" data-theme-btn="emerald">Emerald</button>
-          <button class="theme-pill" data-theme-btn="paper">Light</button>
         </div>
+        <button class="icon-btn" id="openCmdPalette" aria-label="Komut Paleti" title="Komut Paleti (Ctrl+K)">
+          <svg class="ico"><use href="#ico-cmd"></use></svg>
+        </button>
+        <button class="icon-btn" id="toggleZenBtn" aria-label="Zen Tam Ekran Modu" title="Zen Modu (F)">
+          <svg class="ico"><use href="#ico-maximize"></use></svg>
+        </button>
+        <button class="icon-btn" id="openSettingsBtn" aria-label="Ayarlar" title="Ayarlar">
+          <svg class="ico"><use href="#ico-settings"></use></svg>
+        </button>
       </div>
-    </aside>
+    </header>
 
-    <!-- Main Content -->
-    <main class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <h1 id="viewTitle">Odak &amp; Zamanlayıcı</h1>
-          <span class="status-pill" id="activeTaskBanner">Sabitlenmiş görev yok</span>
+    <!-- Sub-bar: View Heading + Active Focus Pill + Live Soundscape -->
+    <div class="stage-header">
+      <div class="stage-title-group">
+        <h1 id="viewTitle">Odak Stüdyosu</h1>
+        <span class="status-pill" id="activeTaskBanner">Sabitlenmiş görev yok</span>
+      </div>
+      <div class="stage-controls">
+        <div class="ambient-pill">
+          <svg class="ico muted-ico" aria-hidden="true"><use href="#ico-volume"></use></svg>
+          <select id="ambientSelect" class="select-compact" aria-label="Ortam Sesi">
+            <option value="off">Sessiz Ortam</option>
+            <option value="rain">Yağmur Akustiği</option>
+            <option value="brown">Derin Brown</option>
+            <option value="binaural">14Hz Beta Odak</option>
+            <option value="cafe">Sıcak Kafe</option>
+          </select>
+          <input type="range" id="ambientVol" min="0" max="1" step="0.05" value="0.35" aria-label="Ortam Ses Seviyesi" />
         </div>
-        <div class="topbar-right">
-          <div class="ambient-mini">
-            <svg class="ico muted-ico" aria-hidden="true"><use href="#ico-volume"></use></svg>
-            <select id="ambientSelect" class="select-compact" aria-label="Ortam Sesi Seçimi">
-              <option value="off">Sessiz Ortam</option>
-              <option value="rain">Yağmur Akustiği</option>
-              <option value="brown">Derin Brown</option>
-              <option value="binaural">14Hz Beta Odak</option>
-              <option value="cafe">Sıcak Kafe</option>
-            </select>
-            <input type="range" id="ambientVol" min="0" max="1" step="0.05" value="0.35" aria-label="Ortam Ses Seviyesi" />
-          </div>
-          <button class="icon-btn" id="toggleZenBtn" aria-label="Zen Tam Ekran Modu" title="Zen Modu (F)">
-            <svg class="ico"><use href="#ico-maximize"></use></svg>
-          </button>
-          <button class="icon-btn" id="toggleNotifyBtn" aria-label="Masaüstü Bildirim İzni" title="Masaüstü Bildirim İzni">
-            <svg class="ico"><use href="#ico-megaphone"></use></svg>
-          </button>
-          <button class="icon-btn" id="toggleSoundBtn" aria-label="Zil Sesi Aç/Kapat" title="Zil Sesi Aç/Kapat">
-            <svg class="ico" id="soundIconUse"><use href="#ico-bell"></use></svg>
-          </button>
-          <button class="icon-btn" id="openSettingsBtn" aria-label="Zamanlayıcı Ayarları" title="Zamanlayıcı Ayarları">
-            <svg class="ico"><use href="#ico-settings"></use></svg>
-          </button>
-        </div>
-      </header>
+        <button class="icon-btn" id="toggleNotifyBtn" aria-label="Bildirim İzni" title="Masaüstü Bildirimleri">
+          <svg class="ico"><use href="#ico-megaphone"></use></svg>
+        </button>
+        <button class="icon-btn" id="toggleSoundBtn" aria-label="Zil Sesi" title="Zil Sesi Aç/Kapat">
+          <svg class="ico" id="soundIconUse"><use href="#ico-bell"></use></svg>
+        </button>
+      </div>
+    </div>
 
-      <!-- VIEW 1: FOCUS TIMER -->
+    <!-- MAIN STAGE -->
+    <main class="stage-main">
+      <!-- VIEW 1: BENTO FOCUS STAGE -->
       <section class="view active" id="view-focus">
-        <div class="focus-grid">
-          <div class="card-elevated spotlight-card timer-card" id="chronoCard">
-            <div class="mode-tabs" role="tablist" aria-label="Zamanlayıcı Modu">
-              <button class="mode-tab active" data-mode="focus">Odaklanma</button>
-              <button class="mode-tab" data-mode="short">Kısa Mola</button>
-              <button class="mode-tab" data-mode="long">Uzun Mola</button>
+        <div class="bento-grid">
+          <!-- HERO BENTO TILE: Chrono-Dial + Live Audio Waveform -->
+          <div class="bento-tile bento-hero spotlight-card" id="chronoCard">
+            <div class="hero-top-row">
+              <div class="mode-tabs" role="tablist" aria-label="Zamanlayıcı Modu">
+                <button class="mode-tab active" data-mode="focus">Odaklanma</button>
+                <button class="mode-tab" data-mode="short">Kısa Mola</button>
+                <button class="mode-tab" data-mode="long">Uzun Mola</button>
+              </div>
+              <button class="btn-ghost btn-sm inline-ico" id="breathingToggleBtn">
+                <svg class="ico"><use href="#ico-wind"></use></svg>
+                <span>4-7-8 Nefes</span>
+              </button>
             </div>
 
-            <!-- Signature Swiss Chrono-Dial -->
             <div class="timer-ring-wrap" id="chronoDialWrap">
               <div class="dial-aura" id="dialAura" aria-hidden="true"></div>
               <svg class="timer-svg" viewBox="0 0 280 280" aria-hidden="true">
@@ -192,13 +179,16 @@
                 <g id="dialTicks" class="dial-ticks"></g>
                 <circle class="ring-bg" cx="140" cy="140" r="114"></circle>
                 <circle class="ring-progress" id="timerRing" cx="140" cy="140" r="114"></circle>
-                <circle class="ring-orb" id="ringOrb" cx="254" cy="140" r="5"></circle>
+                <circle class="ring-orb" id="ringOrb" cx="254" cy="140" r="5.5"></circle>
               </svg>
               <div class="timer-center">
                 <div class="timer-digits" id="timerDisplay">25:00</div>
                 <div class="timer-state" id="timerStateLabel">Hazır • Space ile başlat</div>
               </div>
             </div>
+
+            <!-- Live Reactive Sound Waveform -->
+            <canvas id="audioWaveCanvas" class="audio-wave" height="36" aria-hidden="true"></canvas>
 
             <div class="timer-controls">
               <button class="btn-secondary inline-ico" id="resetTimerBtn" title="Sıfırla (R)">
@@ -215,12 +205,12 @@
               </button>
             </div>
 
-            <div class="timer-footer-row">
+            <div class="hero-bottom-row">
               <div class="session-dots" id="sessionDots" title="4 Pomodoro = 1 Uzun Mola"></div>
-              <button class="btn-ghost btn-sm inline-ico" id="breathingToggleBtn">
-                <svg class="ico"><use href="#ico-wind"></use></svg>
-                <span>4-7-8 Nefes</span>
-              </button>
+              <div class="quote-strip" id="quoteStrip">
+                <span id="quoteText">Derin odak, modern çağın süper gücüdür.</span>
+                <button class="btn-link" id="nextQuoteBtn" title="Yeni İlham">Yenile</button>
+              </div>
             </div>
 
             <div class="breathing-box" id="breathingBox" hidden>
@@ -232,40 +222,63 @@
             </div>
           </div>
 
-          <div class="focus-side">
-            <div class="card-elevated spotlight-card">
-              <div class="card-head">
-                <h2>Aktif Görevler</h2>
-                <button class="btn-link" data-jump="tasks">Tümünü Yönet →</button>
+          <!-- BENTO TILE 2: Live XP + Daily Goal Progress -->
+          <div class="bento-tile bento-metrics spotlight-card">
+            <div class="metric-block">
+              <div class="goal-head">
+                <span id="levelTitle">Sv. 1 • Odak Çırağı</span>
+                <strong class="mono-num" id="xpText">0 XP</strong>
               </div>
-              <div id="focusTaskList" class="mini-task-list"></div>
+              <div class="progress-track">
+                <div class="progress-fill xp-fill" id="xpBar" style="width: 0%"></div>
+              </div>
             </div>
+            <div class="metric-block">
+              <div class="goal-head">
+                <span>Günlük Odak Hedefi</span>
+                <strong class="mono-num" id="sidebarGoalText">0 / 120 dk</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="sidebarGoalBar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
 
-            <div class="card-elevated spotlight-card">
-              <div class="card-head">
-                <h2>Hedef Geri Sayım</h2>
-                <button class="btn-secondary btn-sm inline-ico" id="addCountdownBtn">
-                  <svg class="ico"><use href="#ico-plus"></use></svg>
-                  <span>Hedef</span>
-                </button>
-              </div>
-              <div id="countdownList" class="countdown-list"></div>
+          <!-- BENTO TILE 3: Pinned & Active Tasks -->
+          <div class="bento-tile bento-tasks spotlight-card">
+            <div class="card-head">
+              <h2>Aktif Görevler</h2>
+              <button class="btn-link" data-jump="tasks">Tümünü Yönet →</button>
             </div>
+            <div id="focusTaskList" class="mini-task-list"></div>
+          </div>
 
-            <div class="card-elevated spotlight-card">
-              <div class="card-head">
-                <h2>Hızlı Not</h2>
-                <span class="muted-sm">Otomatik kayıt</span>
-              </div>
-              <textarea id="quickNoteArea" class="quick-note" rows="4" aria-label="Hızlı Not" placeholder="Çalışırken aklına gelenleri buraya bırak..."></textarea>
+          <!-- BENTO TILE 4: Exam & Project Countdowns -->
+          <div class="bento-tile bento-countdown spotlight-card">
+            <div class="card-head">
+              <h2>Hedef Geri Sayım</h2>
+              <button class="btn-secondary btn-sm inline-ico" id="addCountdownBtn">
+                <svg class="ico"><use href="#ico-plus"></use></svg>
+                <span>Hedef</span>
+              </button>
             </div>
+            <div id="countdownList" class="countdown-list"></div>
+          </div>
+
+          <!-- BENTO TILE 5: Quick Scratchpad -->
+          <div class="bento-tile bento-note spotlight-card">
+            <div class="card-head">
+              <h2>Hızlı Not</h2>
+              <span class="muted-sm">Otomatik kayıt</span>
+            </div>
+            <textarea id="quickNoteArea" class="quick-note" rows="4" aria-label="Hızlı Not" placeholder="Çalışırken aklına gelenleri buraya bırak..."></textarea>
           </div>
         </div>
       </section>
 
       <!-- VIEW 2: TASKS -->
       <section class="view" id="view-tasks">
-        <div class="card-elevated spotlight-card">
+        <div class="bento-tile spotlight-card">
           <form id="taskForm" class="task-form">
             <input type="text" id="taskTitleInput" aria-label="Görev Başlığı" placeholder="Yeni görev ekle (örn: Tübitak sunum slaytları)..." required />
             <input type="text" id="taskTagInput" aria-label="Görev Etiketi" placeholder="Etiket (Okul, Kod...)" maxlength="18" />
@@ -297,7 +310,7 @@
       <!-- VIEW 3: FLASHCARDS & NOTES -->
       <section class="view" id="view-study">
         <div class="study-grid">
-          <div class="card-elevated spotlight-card">
+          <div class="bento-tile spotlight-card">
             <div class="card-head">
               <h2>Bilgi Kartları</h2>
               <span class="muted-sm mono-num" id="cardCounter">0 / 0</span>
@@ -334,7 +347,7 @@
             </form>
           </div>
 
-          <div class="card-elevated spotlight-card">
+          <div class="bento-tile spotlight-card">
             <div class="card-head">
               <h2>Çalışma Defteri</h2>
               <button class="btn-secondary btn-sm inline-ico" id="copyNotesBtn">
@@ -350,7 +363,7 @@
       <!-- VIEW 4: AI & PDF STUDIO -->
       <section class="view" id="view-ai">
         <div class="study-grid">
-          <div class="card-elevated spotlight-card">
+          <div class="bento-tile spotlight-card">
             <div class="card-head">
               <h2>PDF / Ders Notu &amp; Groq AI</h2>
               <span class="status-pill" id="groqStatusBadge">Yerel Mod</span>
@@ -387,7 +400,7 @@
             </div>
           </div>
 
-          <div class="card-elevated spotlight-card">
+          <div class="bento-tile spotlight-card">
             <div class="card-head">
               <h2>AI Çıktısı &amp; İnteraktif Quiz</h2>
               <span class="muted-sm" id="aiStatusLabel">Hazır</span>
@@ -398,8 +411,7 @@
           </div>
         </div>
 
-        <!-- AI Study Schedule Builder -->
-        <div class="card-elevated spotlight-card" style="margin-top: 20px;">
+        <div class="bento-tile spotlight-card" style="margin-top: 20px;">
           <div class="card-head">
             <h2 class="inline-ico"><svg class="ico"><use href="#ico-calendar"></use></svg> Konuşarak / AI ile Ders Çalışma Tablosu</h2>
             <div class="backup-actions">
@@ -435,7 +447,7 @@
 
       <!-- VIEW 5: HABITS -->
       <section class="view" id="view-habits">
-        <div class="card-elevated spotlight-card">
+        <div class="bento-tile spotlight-card">
           <form id="habitForm" class="habit-form">
             <input type="text" id="habitTitleInput" aria-label="Alışkanlık Adı" placeholder="Yeni günlük alışkanlık (örn: 30 dk İngilizce okuma)..." required />
             <button type="submit" class="btn-primary inline-ico">
@@ -450,25 +462,25 @@
       <!-- VIEW 6: ANALYTICS & BADGES -->
       <section class="view" id="view-analytics">
         <div class="stats-row">
-          <div class="card-elevated spotlight-card stat-box">
+          <div class="bento-tile spotlight-card stat-box">
             <span class="stat-label">Bugünkü Odak</span>
             <strong class="stat-val" id="statTodayMin">0 dk</strong>
           </div>
-          <div class="card-elevated spotlight-card stat-box">
+          <div class="bento-tile spotlight-card stat-box">
             <span class="stat-label">7 Günlük Toplam</span>
             <strong class="stat-val" id="statWeekMin">0 dk</strong>
           </div>
-          <div class="card-elevated spotlight-card stat-box">
+          <div class="bento-tile spotlight-card stat-box">
             <span class="stat-label">Tamamlanan Görev</span>
             <strong class="stat-val" id="statDoneTasks">0</strong>
           </div>
-          <div class="card-elevated spotlight-card stat-box">
+          <div class="bento-tile spotlight-card stat-box">
             <span class="stat-label">En Yüksek Seri</span>
             <strong class="stat-val" id="statBestStreak">0 gün</strong>
           </div>
         </div>
 
-        <div class="card-elevated spotlight-card chart-card">
+        <div class="bento-tile spotlight-card chart-card">
           <div class="card-head">
             <h2>Son 7 Gün Odak Performansı (Dakika)</h2>
             <div class="backup-actions">
@@ -484,7 +496,7 @@
           <div id="weeklyChart" class="weekly-chart"></div>
         </div>
 
-        <div class="card-elevated spotlight-card" style="margin-top: 20px;">
+        <div class="bento-tile spotlight-card" style="margin-top: 20px;">
           <div class="card-head">
             <h2>Haftalık AI Performans Koçu</h2>
             <button class="btn-primary btn-sm inline-ico" id="aiCoachBtn">
@@ -495,7 +507,7 @@
           <div id="aiCoachOutput" class="muted-sm coach-output">Son 7 günlük odak süren, görevlerin ve alışkanlıkların üzerinden kişisel koç yorumu almak için butona tıkla.</div>
         </div>
 
-        <div class="card-elevated spotlight-card" style="margin-top: 20px;">
+        <div class="bento-tile spotlight-card" style="margin-top: 20px;">
           <div class="card-head">
             <h2>Başarı Rozetleri</h2>
             <span class="muted-sm mono-num" id="badgeCountLabel">0 / 5 açıldı</span>
@@ -508,7 +520,7 @@
 
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal" hidden>
-    <div class="modal card-elevated" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal bento-tile" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="card-head">
         <h2 id="settingsTitle">Zamanlayıcı &amp; Hedef Ayarları</h2>
         <button class="icon-btn" id="closeSettingsBtn" aria-label="Kapat">
@@ -531,7 +543,7 @@
 
   <!-- Command Palette -->
   <div class="modal-backdrop" id="cmdModal" hidden>
-    <div class="modal cmd-modal card-elevated" role="dialog" aria-modal="true" aria-label="Komut Paleti">
+    <div class="modal cmd-modal bento-tile" role="dialog" aria-modal="true" aria-label="Komut Paleti">
       <input type="text" id="cmdInput" class="cmd-input" placeholder="Komut ara... (örn: Zen, AI, PDF, Tema, Yağmur)" />
       <div id="cmdList" class="cmd-list"></div>
     </div>

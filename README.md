@@ -1,21 +1,27 @@
 # FocusForge Pro — Deep Work & Study OS
 
-Modern, ticari kalitede üretkenlik, ders çalışma ve yapay zeka destekli odaklanma uygulaması.
+FocusForge Pro; odak oturumlarını, ders planını ve yapay zekâ destekli öğrenme araçlarını tek bir çalışma alanında buluşturur.
 
-## Özellikler
-- **Pomodoro & Derin Odak Zamanlayıcısı:** Odak / Kısa Mola / Uzun Mola modları, görev sabitleme, canlı SVG halka, masaüstü bildirimleri ve Zen Tam Ekran Modu (`F`).
-- **Ortam Sesleri (Web Audio API):** Harici ses dosyası gerektirmeden sentezlenen Yağmur, Derin Brown, 14Hz Beta Odak ve Sıcak Kafe sesleri.
-- **AI Stüdyosu (PDF + Groq AI):** Öğrencinin yüklediği PDF/TXT/MD ders notlarından otomatik **Bilgi Kartı**, **Ders Özeti** ve **Çoktan Seçmeli Quiz** üretimi (Groq API anahtarı yalnızca kullanıcının tarayıcı `localStorage` alanında saklanır; koda gömülmez).
-- **Görevler, Bilgi Kartları & Alışkanlıklar:** Öncelikli görev takibi, 3D çevrilebilir kartlar, çalışma defteri ve 7 günlük seri ısı haritası.
-- **XP, Seviye & Rozetler:** Odak dakikalarına göre XP/seviye ilerlemesi ve açılabilir başarı rozetleri.
-- **4 Tema + Komut Paleti (`Ctrl+K`):** Obsidian, Midnight Indigo, Emerald Forest ve Warm Paper Light.
-- **Tam Mobil & Tablet Uyumlu:** Masaüstü, tablet ve telefon ekranlarına uyumlu arayüz.
+## Öne çıkanlar
 
-## Yerel Çalıştırma
+- **Bento Grid ana paneli:** Zamanlayıcı, görevler, ilerleme ve çalışma araçlarına düzenli kartlarla hızlı erişim.
+- **Dört görsel tema:** Arc Dark, Neon Studio, Daylight Editorial ve Emerald Zen.
+- **PDF/Groq AI Stüdyosu:** Ders PDF'lerinden özet, bilgi kartı ve çoktan seçmeli quiz üretimi.
+- **Sesli ders programı tablosu:** Haftalık ders planını görüntüleme ve sesli hatırlatmalarla takip etme.
+- **CSV ve PDF çıktısı:** Plan ve çalışma verilerini dışa aktarıp saklama veya paylaşma.
+- **Haftalık AI Koç:** Haftanın çalışma düzenini değerlendirip uygulanabilir öneriler sunma.
+- **Odak araçları:** Pomodoro oturumları, görev takibi ve sentezlenen ortam sesleri.
+
+## Yerel çalıştırma
+
+Proje kök dizininde basit bir HTTP sunucusu başlatın:
+
 ```bash
 python -m http.server 8000
 ```
-Tarayıcıda `http://localhost:8000` adresini açın.
 
-## Güvenlik Notu
-Groq API anahtarları hiçbir zaman kaynak koda yazılmaz; yalnızca kullanıcının kendi tarayıcısında (`localStorage`) tutulur.
+Ardından `http://localhost:8000` adresini açın.
+
+## Gizlilik
+
+Groq API anahtarı uygulama kaynak koduna eklenmemelidir. Kullanıcı tarafından sağlanan anahtar tarayıcıda yerel olarak saklanır.

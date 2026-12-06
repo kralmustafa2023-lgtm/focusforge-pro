@@ -9,6 +9,9 @@
 
   let canvas = null;
   let ctx = null;
+  let waveCanvas = null;
+  let waveCtx = null;
+  let wavePhase = 0;
   let width = 0;
   let height = 0;
   let rafId = null;
@@ -190,6 +193,29 @@
       ctx.globalAlpha = 1;
     }
 
+    // Live Audio Waveform Visualizer inside Hero Bento Tile
+    if (waveCtx && waveCanvas) {
+      const w = waveCanvas.width;
+      const h = waveCanvas.height;
+      waveCtx.clearRect(0, 0, w, h);
+      const bars = 32;
+      const gap = 4;
+      const barW = Math.max(3, (w - gap * (bars - 1)) / bars);
+      const active = timerRunning || ambientMode !== 'off';
+      wavePhase += active ? 0.08 : 0.02;
+      for (let i = 0; i < bars; i++) {
+        const centerDist = 1 - Math.abs((i - (bars - 1) / 2) / ((bars - 1) / 2));
+        const amp = active
+          ? (0.25 + 0.75 * centerDist) * (0.45 + 0.55 * Math.abs(Math.sin(wavePhase + i * 0.42)))
+          : 0.14 + 0.08 * Math.abs(Math.sin(wavePhase + i * 0.3));
+        const bh = Math.max(4, amp * (h - 4));
+        const x = i * (barW + gap);
+        const y = (h - bh) / 2;
+        waveCtx.fillStyle = `rgba(${particleRGB}, ${(active ? 0.45 + 0.45 * centerDist : 0.22).toFixed(2)})`;
+        waveCtx.fillRect(x, y, barW, bh);
+      }
+    }
+
     ensureLoop();
   }
 
@@ -219,6 +245,12 @@
   function init() {
     initDialTicks();
     initSpotlights();
+    waveCanvas = document.getElementById('audioWaveCanvas');
+    if (waveCanvas) {
+      waveCanvas.width = 340;
+      waveCanvas.height = 36;
+      waveCtx = waveCanvas.getContext('2d');
+    }
     canvas = document.getElementById('ambientCanvas');
     if (!canvas) return;
     ctx = canvas.getContext('2d');

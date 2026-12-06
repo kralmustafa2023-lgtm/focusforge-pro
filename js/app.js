@@ -8,7 +8,7 @@
 
   const CIRCUMFERENCE = 2 * Math.PI * 114;
   const VIEW_TITLES = {
-    focus: 'Odak & Zamanlayıcı',
+    focus: 'Odak Stüdyosu',
     tasks: 'Görevler & Plan',
     study: 'Kartlar & Notlar',
     ai: 'AI & PDF Stüdyo',
@@ -167,9 +167,11 @@
   }
 
   function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    $$('.theme-pill').forEach((b) => b.classList.toggle('active', b.dataset.themeBtn === theme));
-    Store.update((d) => { d.settings.theme = theme; });
+    const map = { indigo: 'neon', paper: 'daylight' };
+    const normalized = map[theme] || theme || 'obsidian';
+    document.documentElement.setAttribute('data-theme', normalized);
+    $$('.theme-pill').forEach((b) => b.classList.toggle('active', b.dataset.themeBtn === normalized));
+    Store.update((d) => { d.settings.theme = normalized; });
     if (FX) setTimeout(() => FX.refreshThemeRGB(), 30);
   }
 
@@ -623,10 +625,10 @@
     { name: 'Ortam Sesi: Yağmur Akustiği', key: '', run: () => setAmbientUI('rain') },
     { name: 'Ortam Sesi: 14Hz Beta Odak', key: '', run: () => setAmbientUI('binaural') },
     { name: 'Ortam Sesi: Kapat', key: '', run: () => setAmbientUI('off') },
-    { name: 'Tema: Obsidian Dark', key: '', run: () => applyTheme('obsidian') },
-    { name: 'Tema: Midnight Indigo', key: '', run: () => applyTheme('indigo') },
-    { name: 'Tema: Emerald Forest', key: '', run: () => applyTheme('emerald') },
-    { name: 'Tema: Warm Paper Light', key: '', run: () => applyTheme('paper') },
+    { name: 'Tema: Arc Dark (Obsidian)', key: '', run: () => applyTheme('obsidian') },
+    { name: 'Tema: Neon Studio', key: '', run: () => applyTheme('neon') },
+    { name: 'Tema: Daylight Editorial', key: '', run: () => applyTheme('daylight') },
+    { name: 'Tema: Emerald Zen', key: '', run: () => applyTheme('emerald') },
   ];
 
   function setAmbientUI(mode) {
@@ -1163,6 +1165,22 @@
     $('#ambientVol').value = s.ambientVol ?? 0.35;
     totalSec = getModeSeconds('focus');
     remainingSec = totalSec;
+
+    // Daily motivation quote from Codex's FocusQuotes module
+    if (window.FocusQuotes) {
+      let qIdx = 0;
+      const showQuote = (q) => {
+        if (!q) return;
+        const el = $('#quoteText');
+        if (el) el.textContent = q.author ? `"${q.text}" — ${q.author}` : q.text;
+      };
+      showQuote(window.FocusQuotes.getDaily());
+      $('#nextQuoteBtn')?.addEventListener('click', () => {
+        qIdx++;
+        showQuote(window.FocusQuotes.getNext(qIdx));
+      });
+    }
+
     bindEvents();
     renderAll();
     renderTimer();
