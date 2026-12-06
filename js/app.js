@@ -781,6 +781,58 @@
       showToast('Ders çalışma tablosu kalıcı olarak kaydedildi!');
     });
 
+    $('#schedCsvBtn')?.addEventListener('click', () => {
+      const s = Store.getState().studySchedule;
+      if (!s) return;
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [
+        ['Saat', ...(s.days || [])].map(esc).join(';'),
+        ...(s.rows || []).map((r) => [r.time || '', ...(r.cells || [])].map(esc).join(';')),
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ders-programi-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Tablo Excel/CSV olarak indirildi!');
+    });
+
+    $('#schedPrintBtn')?.addEventListener('click', () => {
+      window.print();
+    });
+
+    $('#aiCoachBtn')?.addEventListener('click', async () => {
+      if (!AI || !AI.generateWeeklyCoachReport) return showToast('AI modülü yüklenemedi.');
+      const btn = $('#aiCoachBtn');
+      const out = $('#aiCoachOutput');
+      btn.disabled = true;
+      btn.textContent = '⏳ Analiz ediliyor...';
+      try {
+        const st = Store.getState();
+        const weeklyData = Store.getWeeklyData();
+        const stats = {
+          todayMin: Store.getTodayMinutes(),
+          weekMin: weeklyData.reduce((s, d) => s + d.minutes, 0),
+          dailyGoalMin: st.settings.dailyGoalMin || 120,
+          weeklyData,
+          completedTasks: st.tasks.filter((t) => t.done).length,
+          totalTasks: st.tasks.length,
+          bestStreak: st.habits.reduce((m, h) => Math.max(m, h.streak || 0), 0),
+          levelInfo: Store.getLevelInfo ? Store.getLevelInfo() : null,
+        };
+        const report = await AI.generateWeeklyCoachReport(stats);
+        out.textContent = report;
+        out.style.color = 'var(--text)';
+        showToast('Haftalık AI koç raporu hazır!');
+      } catch (err) {
+        showToast('Hata: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Haftalık AI Analizi Al';
+      }
+    });
+
     $('#schedGenBtn')?.addEventListener('click', async () => {
       const prompt = $('#schedPromptInput').value.trim();
       if (!prompt) return showToast('Lütfen tablo için isteğini yaz veya mikrofonla konuş.');

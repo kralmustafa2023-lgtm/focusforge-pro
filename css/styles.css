@@ -508,3 +508,12 @@ button { cursor: pointer; border: none; background: none; }
   .habit-form { flex-direction: column; }
   .toast { left: 10px; right: 10px; bottom: 76px; text-align: center; }
 }
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .sidebar, .topbar, .sched-prompt-bar, .backup-actions, #view-focus, #view-tasks, #view-study, #view-habits, #view-analytics, .study-grid, .muted-sm { display: none !important; }
+  #view-ai { display: block !important; }
+  .card-elevated { box-shadow: none !important; border: none !important; background: #fff !important; color: #000 !important; }
+  .sched-table th, .sched-table td { border: 1px solid #333 !important; color: #000 !important; }
+  .sched-cell-input { color: #000 !important; }
+}

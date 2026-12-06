@@ -220,6 +220,75 @@
     return result;
   }
 
+  function generateWeeklyCoachReport(stats) {
+    const data = stats && typeof stats === 'object' ? stats : {};
+    const number = function (value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+    };
+    const todayMin = number(data.todayMin);
+    const weekMin = number(data.weekMin);
+    const dailyGoalMin = number(data.dailyGoalMin);
+    const completedTasks = number(data.completedTasks);
+    const totalTasks = number(data.totalTasks);
+    const bestStreak = number(data.bestStreak);
+    const weeklyData = Array.isArray(data.weeklyData) ? data.weeklyData : [];
+    const minutesPerDay = weeklyData.map(function (day) {
+      if (typeof day === 'number') return number(day);
+      if (typeof day === 'string') return number(day);
+      return number(day && (day.minutes != null ? day.minutes : day.focusMin != null ? day.focusMin : day.focusMinutes != null ? day.focusMinutes : day.value));
+    });
+    const activeDays = minutesPerDay.filter(function (minutes) { return minutes > 0; }).length;
+    const average = activeDays ? Math.round(weekMin / Math.max(1, weeklyData.length || 7)) : 0;
+    const taskRate = totalTasks ? Math.round(completedTasks / totalTasks * 100) : 0;
+    const goalRate = dailyGoalMin ? Math.round(weekMin / (dailyGoalMin * 7) * 100) : 0;
+    const level = data.levelInfo && typeof data.levelInfo === 'object'
+      ? String(data.levelInfo.name || data.levelInfo.title || data.levelInfo.level || '') : String(data.levelInfo || '');
+    const formatHours = function (minutes) {
+      const hours = Math.floor(minutes / 60);
+      const rest = minutes % 60;
+      return hours ? hours + ' sa ' + rest + ' dk' : rest + ' dk';
+    };
+
+    if (getApiKey()) {
+      const context = {
+        todayMin: todayMin,
+        weekMin: weekMin,
+        dailyGoalMin: dailyGoalMin,
+        weeklyData: data.weeklyData || [],
+        completedTasks: completedTasks,
+        totalTasks: totalTasks,
+        bestStreak: bestStreak,
+        levelInfo: data.levelInfo || null,
+      };
+      return callGroq(
+        'Bir öğrencinin son 7 günlük odak verilerini analiz eden destekleyici bir Türkçe koçsun. Kısa ve net yaz; önce performansını veriye dayanarak değerlendir, sonra tam 3 somut ve uygulanabilir gelişim önerisini maddeler halinde sun. Gerçekçi, motive edici ol; veride olmayan bilgi uydurma. Düz metin kullan.',
+        'Son 7 günlük öğrenci istatistikleri:\n' + JSON.stringify(context) + '\nBugünkü odak süresi de bağlam için verilmiştir.'
+      );
+    }
+
+    let assessment;
+    if (weekMin === 0) assessment = 'Bu hafta henüz odak süresi birikmemiş; küçük bir başlangıç hedefi koyup ritmi kurabilirsin.';
+    else if (dailyGoalMin && goalRate >= 100) assessment = 'Harika iş: haftalık hedefinin yaklaşık %' + goalRate + ' kadarına ulaştın; istikrarlı emeğin karşılığını veriyor.';
+    else if (dailyGoalMin && goalRate >= 60) assessment = 'İyi ilerliyorsun: haftalık hedefinin yaklaşık %' + goalRate + ' kadarı tamam; düzenli kısa oturumlarla hedefe yaklaşabilirsin.';
+    else assessment = 'Bu hafta ' + formatHours(weekMin) + ' odaklandın. İlerlemeni güçlendirmek için süreyi küçük ve düzenli adımlarla artırabilirsin.';
+
+    const suggestions = [];
+    if (activeDays < 5) suggestions.push('Önümüzdeki hafta en az 5 güne 20 dakikalık odak oturumu yerleştir.');
+    else suggestions.push('Odağını korumak için her çalışma gününde aynı saatte kısa bir başlangıç rutini uygula.');
+    if (dailyGoalMin && weekMin < dailyGoalMin * 7) suggestions.push('Günlük hedefini tek seferde değil, iki kısa oturuma böl ve her oturum sonunda tamamlandı olarak işaretle.');
+    else suggestions.push('Verimli geçen bir oturumu not et ve benzer derslerde aynı süre ve yöntemi dene.');
+    if (totalTasks && taskRate < 70) suggestions.push('Her gün en fazla 3 öncelikli görev seç; büyük görevleri 25 dakikalık parçalara ayır.');
+    else if (bestStreak > 0) suggestions.push('En iyi serin ' + bestStreak + ' gün; gelecek hafta bu seriyi bir gün uzatmayı hedefle.');
+    else suggestions.push('Oturumdan önce tek bir net görev belirle ve bitince kısa bir mola ver.');
+
+    const details = ['Haftalık odak: ' + formatHours(weekMin) + ' (günlük ortalama yaklaşık ' + formatHours(average) + ').'];
+    if (todayMin) details.push('Bugün şimdiye kadar ' + formatHours(todayMin) + ' odaklandın.');
+    if (totalTasks) details.push('Görevlerin ' + completedTasks + '/' + totalTasks + ' tanesini tamamladın (%' + taskRate + ').');
+    if (level) details.push('Mevcut seviyen: ' + level + '.');
+    return assessment + '\n' + details.join(' ') + '\n\nGelecek hafta için 3 öneri:\n• ' + suggestions.slice(0, 3).join('\n• ');
+  }
+
   root.FocusAI = {
     getApiKey: getApiKey,
     setApiKey: setApiKey,
@@ -230,5 +299,6 @@
     generateSummary: generateSummary,
     generateQuiz: generateQuiz,
     generateStudySchedule: generateStudySchedule,
+    generateWeeklyCoachReport: generateWeeklyCoachReport,
   };
 })(window);

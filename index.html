@@ -324,6 +324,8 @@
             <div class="backup-actions">
               <button class="btn-secondary btn-sm" id="schedAddRowBtn">+ Saat Ekle</button>
               <button class="btn-secondary btn-sm" id="schedAddColBtn">+ Gün Ekle</button>
+              <button class="btn-secondary btn-sm" id="schedCsvBtn">⬇ CSV</button>
+              <button class="btn-secondary btn-sm" id="schedPrintBtn">🖨 PDF</button>
               <button class="btn-primary btn-sm" id="schedSaveBtn">💾 Kaydet</button>
             </div>
           </div>
@@ -389,6 +391,14 @@
             </div>
           </div>
           <div id="weeklyChart" class="weekly-chart"></div>
+        </div>
+
+        <div class="card-elevated" style="margin-top: 20px;">
+          <div class="card-head">
+            <h2>🤖 Haftalık AI Performans Koçu</h2>
+            <button class="btn-primary btn-sm" id="aiCoachBtn">✨ Haftalık AI Analizi Al</button>
+          </div>
+          <div id="aiCoachOutput" class="muted-sm" style="white-space: pre-wrap;">Son 7 günlük odak süren, görevlerin ve alışkanlıkların üzerinden kişisel koç yorumu almak için butona tıkla.</div>
         </div>
 
         <div class="card-elevated" style="margin-top: 20px;">
