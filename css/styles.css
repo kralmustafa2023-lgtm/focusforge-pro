@@ -89,10 +89,11 @@ button { cursor: pointer; border: none; background: none; }
   transition: grid-template-columns 0.25s ease;
 }
 
-.app-shell.zen-mode { grid-template-columns: 0 1fr; }
+.app-shell.zen-mode { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
 .app-shell.zen-mode .sidebar { display: none; }
 .app-shell.zen-mode .focus-side { display: none; }
-.app-shell.zen-mode .focus-grid { grid-template-columns: 1fr; max-width: 580px; margin: 24px auto; }
+.app-shell.zen-mode .focus-grid { grid-template-columns: minmax(0, 1fr); max-width: 560px; width: 100%; margin: 16px auto; }
+.app-shell.zen-mode .topbar-left h1::after { content: ' • Zen Modu'; font-size: 0.85rem; color: var(--accent-2); font-weight: 600; }
 
 /* Sidebar */
 .sidebar {
