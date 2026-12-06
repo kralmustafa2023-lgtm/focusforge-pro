@@ -7,15 +7,15 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#080b12" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234338ca' stroke-width='2.2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script defer src="js/store.js?v=4"></script>
-  <script defer src="js/audio.js?v=4"></script>
-  <script defer src="js/pro-tools.js?v=4"></script>
-  <script defer src="js/ai-studio.js?v=4"></script>
-  <script defer src="js/quotes.js?v=4"></script>
-  <script defer src="js/fx.js?v=4"></script>
-  <script defer src="js/app.js?v=4"></script>
+  <script defer src="js/store.js?v=5"></script>
+  <script defer src="js/audio.js?v=5"></script>
+  <script defer src="js/pro-tools.js?v=5"></script>
+  <script defer src="js/ai-studio.js?v=5"></script>
+  <script defer src="js/quotes.js?v=5"></script>
+  <script defer src="js/fx.js?v=5"></script>
+  <script defer src="js/app.js?v=5"></script>
 </head>
 <body>
   <!-- Unified 1.75px Stroke SVG Icon Sprite -->
@@ -136,6 +136,14 @@
             <option value="brown">Derin Brown</option>
             <option value="binaural">14Hz Beta Odak</option>
             <option value="cafe">Sıcak Kafe</option>
+          </select>
+          <select id="fxSelect" class="select-compact" aria-label="Görsel Efekt">
+            <option value="auto">Efekt: Sese Göre</option>
+            <option value="rain">Efekt: Yağmur</option>
+            <option value="snow">Efekt: Kar Yağışı</option>
+            <option value="fireflies">Efekt: Ateşböcekleri</option>
+            <option value="stars">Efekt: Yıldız Kayması</option>
+            <option value="off">Efekt: Kapalı</option>
           </select>
           <input type="range" id="ambientVol" min="0" max="1" step="0.05" value="0.35" aria-label="Ortam Ses Seviyesi" />
         </div>

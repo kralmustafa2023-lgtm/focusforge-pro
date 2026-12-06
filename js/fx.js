@@ -17,11 +17,16 @@
   let rafId = null;
   let particles = [];
   let sparks = [];
+  let meteors = [];
   let binauralPhase = 0;
+  let fxTick = 0;
   let ambientMode = 'off';
+  let visualEffect = 'auto';
   let timerRunning = false;
   let particleRGB = '99, 102, 241';
   let dialTickEls = [];
+  let pointerX = -999;
+  let pointerY = -999;
 
   function svgIcon(symbolId, extraClass) {
     const svg = document.createElementNS(SVG_NS, 'svg');
@@ -84,18 +89,29 @@
   }
 
   function seedParticles() {
-    const count = width < 640 ? 22 : 42;
+    const count = width < 640 ? 28 : 56;
     particles = [];
     for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.28,
-        r: 1 + Math.random() * 1.8,
-        a: 0.12 + Math.random() * 0.28,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: 1 + Math.random() * 2.0,
+        a: 0.14 + Math.random() * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        len: 10 + Math.random() * 14,
       });
     }
+  }
+
+  function resolveEffectMode() {
+    if (visualEffect && visualEffect !== 'auto') return visualEffect;
+    if (ambientMode === 'rain') return 'rain';
+    if (ambientMode === 'brown') return 'snow';
+    if (ambientMode === 'binaural') return 'binaural';
+    if (ambientMode === 'cafe') return 'fireflies';
+    return 'dust';
   }
 
   function celebrate(originEl) {
@@ -129,10 +145,11 @@
     rafId = null;
     if (!ctx || document.hidden || reducedMotionQuery.matches) return;
 
+    fxTick += 1;
     ctx.clearRect(0, 0, width, height);
+    const mode = resolveEffectMode();
 
-    // Optional binaural harmonic waves
-    if (ambientMode === 'binaural') {
+    if (mode === 'binaural') {
       binauralPhase += 0.018;
       const cx = width * 0.5;
       const cy = height * 0.48;
@@ -147,31 +164,95 @@
       }
     }
 
-    const speedMul = timerRunning ? 1.55 : 0.75;
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      if (ambientMode === 'rain') {
-        p.x += 0.6 * speedMul;
-        p.y += 3.6 * speedMul;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - 1.8, p.y - 9);
-        ctx.strokeStyle = `rgba(${particleRGB}, ${(p.a * 0.85).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      } else {
-        p.x += p.vx * speedMul;
-        p.y += p.vy * speedMul;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${particleRGB}, ${p.a.toFixed(3)})`;
-        ctx.fill();
+    const speedMul = timerRunning ? 1.35 : 0.85;
+    if (mode !== 'off') {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const dx = p.x - pointerX;
+        const dy = p.y - pointerY;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 3600 && d2 > 4) {
+          const dist = Math.sqrt(d2);
+          p.x += (dx / dist) * 1.1;
+          if (mode === 'snow' || mode === 'fireflies') p.y += (dy / dist) * 0.5;
+        }
+
+        if (mode === 'rain') {
+          p.x -= 1.1 * speedMul;
+          p.y += (6.2 + p.r * 1.4) * speedMul;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + 1.8, p.y - p.len);
+          ctx.strokeStyle = `rgba(147, 197, 253, ${(p.a * 0.95).toFixed(3)})`;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          if (p.y > height - 4) {
+            p.y = -14;
+            p.x = Math.random() * width;
+          }
+        } else if (mode === 'snow') {
+          p.x += (Math.sin(fxTick * 0.03 + p.phase) * 0.45 + 0.15) * speedMul;
+          p.y += (0.85 + p.r * 0.55) * speedMul;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 1.15, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(241, 245, 249, ${(p.a * 1.1).toFixed(3)})`;
+          ctx.fill();
+        } else if (mode === 'fireflies') {
+          p.x += (p.vx + Math.sin(fxTick * 0.02 + p.phase) * 0.35) * speedMul;
+          p.y += (p.vy + Math.cos(fxTick * 0.018 + p.phase) * 0.35) * speedMul;
+          const pulse = 0.4 + 0.6 * ((Math.sin(fxTick * 0.06 + p.phase) + 1) * 0.5);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * (1.2 + pulse * 0.9), 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0
+            ? `rgba(250, 204, 21, ${(p.a * pulse * 1.2).toFixed(3)})`
+            : `rgba(52, 211, 153, ${(p.a * pulse * 1.1).toFixed(3)})`;
+          ctx.fill();
+        } else if (mode === 'stars') {
+          const tw = 0.35 + 0.65 * ((Math.sin(fxTick * 0.05 + p.phase) + 1) * 0.5);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * (0.7 + tw * 0.5), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${particleRGB}, ${(p.a * tw * 1.25).toFixed(3)})`;
+          ctx.fill();
+        } else {
+          p.x += p.vx * speedMul;
+          p.y += p.vy * speedMul;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${particleRGB}, ${p.a.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        if (p.x < -12) p.x = width + 12;
+        if (p.x > width + 12) p.x = -12;
+        if (p.y < -16) p.y = height + 12;
+        if (p.y > height + 12) p.y = -12;
       }
 
-      if (p.x < -10) p.x = width + 10;
-      if (p.x > width + 10) p.x = -10;
-      if (p.y < -10) p.y = height + 10;
-      if (p.y > height + 10) p.y = -10;
+      if (mode === 'stars' && Math.random() < 0.025 && meteors.length < 2) {
+        meteors.push({
+          x: width * (0.25 + Math.random() * 0.7),
+          y: Math.random() * height * 0.35,
+          vx: -8 - Math.random() * 5,
+          vy: 4 + Math.random() * 4,
+          life: 1,
+        });
+      }
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life -= 0.04;
+        if (m.life <= 0) {
+          meteors.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - m.vx * 3, m.y - m.vy * 3);
+        ctx.strokeStyle = `rgba(125, 211, 252, ${(m.life * 0.65).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
     }
 
     // Celebration sparks
@@ -226,6 +307,7 @@
 
   function setAtmosphere(state) {
     if (state && typeof state.ambient === 'string') ambientMode = state.ambient;
+    if (state && typeof state.visualEffect === 'string') visualEffect = state.visualEffect;
     if (state && typeof state.running === 'boolean') timerRunning = state.running;
     refreshThemeRGB();
     ensureLoop();
@@ -234,6 +316,8 @@
   function initSpotlights() {
     document.addEventListener('pointermove', (e) => {
       if (reducedMotionQuery.matches) return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
       const card = e.target && e.target.closest ? e.target.closest('.spotlight-card') : null;
       if (!card) return;
       const rect = card.getBoundingClientRect();

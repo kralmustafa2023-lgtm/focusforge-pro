@@ -20,6 +20,7 @@
         theme: 'obsidian',
         ambient: 'off',
         ambientVol: 0.35,
+        visualEffect: 'auto',
         soundEnabled: true,
       },
       studySchedule: {

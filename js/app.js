@@ -625,6 +625,12 @@
     { name: 'Ortam Sesi: Yağmur Akustiği', key: '', run: () => setAmbientUI('rain') },
     { name: 'Ortam Sesi: 14Hz Beta Odak', key: '', run: () => setAmbientUI('binaural') },
     { name: 'Ortam Sesi: Kapat', key: '', run: () => setAmbientUI('off') },
+    { name: 'Görsel Efekt: Sese Göre', key: '', run: () => setVisualEffectUI('auto') },
+    { name: 'Görsel Efekt: Yağmur', key: '', run: () => setVisualEffectUI('rain') },
+    { name: 'Görsel Efekt: Kar Yağışı', key: '', run: () => setVisualEffectUI('snow') },
+    { name: 'Görsel Efekt: Ateşböcekleri', key: '', run: () => setVisualEffectUI('fireflies') },
+    { name: 'Görsel Efekt: Yıldız Kayması', key: '', run: () => setVisualEffectUI('stars') },
+    { name: 'Görsel Efekt: Kapat', key: '', run: () => setVisualEffectUI('off') },
     { name: 'Tema: Arc Dark (Obsidian)', key: '', run: () => applyTheme('obsidian') },
     { name: 'Tema: Neon Studio', key: '', run: () => applyTheme('neon') },
     { name: 'Tema: Daylight Editorial', key: '', run: () => applyTheme('daylight') },
@@ -637,6 +643,13 @@
     Store.update((d) => { d.settings.ambient = mode; });
     Audio.setAmbient(mode, vol);
     if (FX) FX.setAtmosphere({ ambient: mode });
+  }
+
+  function setVisualEffectUI(effect) {
+    const sel = $('#fxSelect');
+    if (sel) sel.value = effect;
+    Store.update((d) => { d.settings.visualEffect = effect; });
+    if (FX) FX.setAtmosphere({ visualEffect: effect });
   }
 
   function openCmdPalette() {
@@ -986,6 +999,7 @@
     });
 
     $('#ambientSelect').addEventListener('change', (e) => setAmbientUI(e.target.value));
+    $('#fxSelect')?.addEventListener('change', (e) => setVisualEffectUI(e.target.value));
     $('#ambientVol').addEventListener('input', (e) => {
       const vol = parseFloat(e.target.value);
       Store.update((d) => { d.settings.ambientVol = vol; });
@@ -1163,6 +1177,8 @@
     const s = Store.getState().settings;
     applyTheme(s.theme || 'obsidian');
     $('#ambientVol').value = s.ambientVol ?? 0.35;
+    if ($('#fxSelect')) $('#fxSelect').value = s.visualEffect || 'auto';
+    if (FX) FX.setAtmosphere({ ambient: s.ambient || 'off', visualEffect: s.visualEffect || 'auto' });
     totalSec = getModeSeconds('focus');
     remainingSec = totalSec;
 
