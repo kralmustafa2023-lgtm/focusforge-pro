@@ -69,12 +69,22 @@ html, body { overflow-x: hidden; max-width: 100%; }
 
 body {
   font-family: var(--font-sans);
-  background: radial-gradient(circle at top right, var(--accent-glow), transparent 42%), var(--bg);
+  background:
+    radial-gradient(ellipse 65% 50% at 88% -8%, var(--accent-glow), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 8% 105%, rgba(34, 211, 238, 0.12), transparent 55%),
+    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    var(--bg);
+  background-size: auto, auto, 24px 24px, auto;
   color: var(--text);
   min-height: 100vh;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
 button, input, select, textarea { font-family: inherit; color: inherit; min-width: 0; max-width: 100%; }
 button { cursor: pointer; border: none; background: none; }
@@ -133,8 +143,9 @@ button { cursor: pointer; border: none; background: none; }
 }
 .nav-item:hover { background: var(--bg-soft); color: var(--text); }
 .nav-item.active {
-  background: linear-gradient(90deg, var(--accent-glow), transparent);
+  background: linear-gradient(90deg, var(--accent-glow), rgba(255, 255, 255, 0.02));
   color: var(--text); border: 1px solid var(--border);
+  box-shadow: inset 3px 0 0 var(--accent-2);
 }
 .nav-item kbd {
   margin-left: auto; font-size: 0.7rem; padding: 2px 6px;
@@ -198,10 +209,14 @@ button { cursor: pointer; border: none; background: none; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
 .card-elevated {
-  background: var(--bg-elevated); border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 45%), var(--bg-elevated);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 40px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(12px);
+  transition: border-color var(--transition), transform var(--transition);
 }
+.stat-box:hover, .badge-card.unlocked:hover { transform: translateY(-2px); border-color: var(--accent); }
 .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
 .card-head h2 { font-size: 1rem; font-weight: 700; }
 .muted-sm { font-size: 0.78rem; color: var(--muted); }
@@ -250,9 +265,10 @@ button { cursor: pointer; border: none; background: none; }
 .ring-progress {
   fill: none; stroke: url(#ringGrad); stroke-width: 10; stroke-linecap: round;
   stroke-dasharray: 716.28; stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s linear;
+  filter: drop-shadow(0 0 12px var(--accent-glow));
 }
 .timer-center { position: absolute; text-align: center; }
-.timer-digits { font-family: var(--font-mono); font-size: 3.1rem; font-weight: 700; letter-spacing: -0.03em; }
+.timer-digits { font-family: var(--font-mono); font-size: 3.2rem; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .timer-state { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
 .timer-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
 .timer-footer-row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding-top: 4px; flex-wrap: wrap; gap: 8px; }
@@ -325,7 +341,9 @@ button { cursor: pointer; border: none; background: none; }
 .flashcard-stage.flipped .flashcard-inner { transform: rotateY(180deg); }
 .flashcard-face {
   position: absolute; inset: 0; backface-visibility: hidden;
-  background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), transparent 60%), var(--bg-soft);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px rgba(0, 0, 0, 0.22);
   padding: 22px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 10px;
 }
 .flashcard-back { transform: rotateY(180deg); border-color: var(--accent); }
